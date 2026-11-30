@@ -56,3 +56,13 @@
 **Dificuldades e correções** — A primeira execução da suíte de integração passou 6 de 9 casos. Os outros três detectaram a violação SQLSTATE esperada, mas a asserção buscava o código diretamente nos metadados do Prisma. Ajustei-a para o formato real do adaptador. O driver também alertou sobre a futura mudança de interpretação de `sslmode=require`. O código agora explicita `verify-full` nas conexões locais validadas.
 
 **Resultado final** — Validação do schema, geração do cliente, lint, tipagem e build passaram. A auditoria reportou zero vulnerabilidades conhecidas. Vitest aprovou 12 de 12 testes. Permaneceu um aviso de depreciação do driver `pg`, sem falha na suíte. A resposta ao responsável resume as implementações, o histórico da migração e as pendências.
+
+## Tarefa complementar — Integração da documentação
+
+**Ferramenta** — Codex, assistente de desenvolvimento.
+
+**Solicitação e intervenção humana** — O desenvolvedor confirmou localmente os 12 testes da Tarefa 02, sendo nove de integração e três unitários. Registrou a persistência em `7735b0f` na branch `feature/database-setup` e informou a restauração de `develop`. Otávio atualizou o README em `27d072e` na `main`. O desenvolvedor autorizou somente o merge local de `origin/main`, sem commit automático.
+
+**Atividades realizadas** — A árvore estava limpa antes da integração. Após atualizar as referências remotas, confirmei `origin/develop` em `c2bd120`, `feature/database-setup` em `7735b0f` e `origin/main` em `27d072e`. O histórico exclusivo de `origin/main` modificava somente o README. O merge local gerou conflito apenas nesse arquivo. A resolução preservou a visão, as funcionalidades planejadas, a stack e a estrutura acrescentadas por Otávio e incorporou o estado atual da aplicação e os comandos de instalação, configuração, migração, seed e testes da Tarefa 02.
+
+**Validação da integração** — Lint, tipagem e build passaram. O Vitest voltou a aprovar 12 de 12 testes, com o aviso de depreciação de `pg` já registrado. A execução acessou somente o banco de testes. O merge fica pendente de commit e aprovação humana.
