@@ -1,8 +1,75 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+model Usuario {
+  id          String       @id @default(cuid())
+  nome        String       @db.VarChar(80)
+  email       String       @unique
+  senhaHash   String
+  criadoEm    DateTime     @default(now()) @db.Timestamptz(3)
+  categorias  Categoria[]
+  contas      Conta[]
+  lancamentos Lancamento[]
+}
+
+model Categoria {
+  id          String       @id @default(cuid())
+  nome        String       @db.VarChar(40)
+  tipo        String
+  padrao      Boolean      @default(false)
+  usuarioId   String?
+  usuario     Usuario?     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  contas      Conta[]
+  lancamentos Lancamento[]
+
+  @@unique([nome, tipo, usuarioId])
+  @@index([usuarioId])
+}
+
+model Lancamento {
+  id            String    @id @default(cuid())
+  tipo          String
+  valorCentavos Int
+  data          DateTime  @db.Date
+  descricao     String?   @db.VarChar(120)
+  categoriaId   String
+  usuarioId     String
+  contaId       String?   @unique
+  criadoEm      DateTime  @default(now()) @db.Timestamptz(3)
+  atualizadoEm  DateTime  @updatedAt @db.Timestamptz(3)
+  categoria     Categoria @relation(fields: [categoriaId], references: [id], onDelete: NoAction)
+  usuario       Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  conta         Conta?    @relation(fields: [contaId, usuarioId], references: [id, usuarioId], onDelete: NoAction)
+
+  @@unique([contaId, usuarioId])
+  @@index([usuarioId, data])
+  @@index([usuarioId, tipo, data])
+  @@index([categoriaId])
+}
+
+model Conta {
+  id            String      @id @default(cuid())
+  tipo          String
+  descricao     String      @db.VarChar(120)
+  valorCentavos Int
+  vencimento    DateTime    @db.Date
+  status        String      @default("ABERTA")
+  baixadaEm     DateTime?   @db.Date
+  categoriaId   String
+  usuarioId     String
+  criadoEm      DateTime    @default(now()) @db.Timestamptz(3)
+  categoria     Categoria   @relation(fields: [categoriaId], references: [id], onDelete: NoAction)
+  usuario       Usuario     @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+  lancamento    Lancamento?
+
+  @@unique([id, usuarioId])
+  @@index([usuarioId, status, vencimento])
+  @@index([categoriaId])
 }

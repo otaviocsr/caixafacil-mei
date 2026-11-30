@@ -1,0 +1,17 @@
+import { PrismaPg } from "@prisma/adapter-pg";
+import { PrismaClient } from "../generated/prisma/client.ts";
+import { checkedDatabaseUrls } from "./database-env.ts";
+
+export function createPrismaClient(target: "development" | "testing" | "production") {
+  if (process.env.NODE_ENV === "test" && target !== "testing") {
+    throw new Error("O processo de testes só pode usar testing.");
+  }
+  const connectionString = target === "production"
+    ? process.env.DATABASE_URL
+    : checkedDatabaseUrls()[target].runtime.href;
+  if (!connectionString) throw new Error("DATABASE_URL ausente.");
+
+  return new PrismaClient({
+    adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 10000 }),
+  });
+}
