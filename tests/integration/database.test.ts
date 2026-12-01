@@ -1,11 +1,10 @@
-import "dotenv/config";
 import { randomUUID } from "node:crypto";
-import { afterAll, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { seedStandardCategories, standardCategories } from "../../prisma/seed-categories.ts";
 import type { Prisma } from "../../src/generated/prisma/client.ts";
-import { createPrismaClient } from "../../src/lib/db.ts";
+import { setupTestingDatabase, transactionLimits } from "./testing-db";
 
-const db = createPrismaClient("testing");
+const db = setupTestingDatabase();
 const rollback = new Error("Encerrar a transação de teste sem persistir dados fictícios.");
 const date = new Date("2026-11-06T00:00:00.000Z");
 const checkViolation = { code: "P2010", meta: { driverAdapterError: { cause: { code: "23514" } } } };
@@ -15,7 +14,7 @@ async function withFixture(test: (tx: Prisma.TransactionClient, email: string) =
     await db.$transaction(async (tx) => {
       await test(tx, `vitest-${randomUUID()}@example.invalid`);
       throw rollback;
-    }, { timeout: 15000 });
+    }, transactionLimits);
   } catch (error) {
     if (error !== rollback) throw error;
   }
@@ -49,8 +48,6 @@ function launchData(userId: string, categoryId: string, accountId?: string) {
     tipo: "RECEITA", data: date, valorCentavos: 12345,
   };
 }
-
-afterAll(() => db.$disconnect());
 
 describe("Persistência no banco testing", () => {
   it("BD-01 conecta ao PostgreSQL", async () => {

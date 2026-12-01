@@ -27,3 +27,56 @@ Os usuários fictícios usam identificadores únicos e o domínio reservado `exa
 - A primeira execução de integração passou seis casos e falhou em três asserções do formato dos metadados do adaptador Prisma. As asserções foram ajustadas para verificar o SQLSTATE observado, e os três casos passaram na execução final.
 - A consulta de catálogo confirmou a migração concluída, as quatro tabelas e as restrições verificadas em development e testing. O seed registrou dez inserções por ambiente na primeira execução e zero na segunda.
 - O driver `pg` emitiu um aviso de depreciação sobre queries na conexão durante a suíte. A execução final terminou com código zero.
+
+## Tarefa 03 — Cadastro, login e sessão
+
+| ID | Tipo | Requisitos | Resultado esperado |
+|---|---|---|---|
+| AUTH-I01 | Integração | RF01, RN07, RN08, RNF03 | Cadastro válido com e-mail normalizado, senha protegida por bcrypt e resposta sem senha ou hash. |
+| AUTH-I02 | Integração | RF01, RN07 | Duplicidade após normalização resulta no erro de e-mail em uso. |
+| AUTH-I03 | Integração | RF02, RNF03 | Credenciais válidas identificam o usuário sem expor o hash. |
+| AUTH-I04–I05 | Integração | RF02, RNF03 | Senha incorreta e usuário inexistente produzem o mesmo resultado de falha. |
+| AUTH-U01–U05 | Unidade | RF01, RN08, RNF03 | Zod rejeita e-mail inválido, senha curta, confirmação divergente, senha acima do limite do bcrypt e nome em branco. |
+| AUTH-U06 | Unidade | RNF03 | Escrita exige origem exata. Origem ausente ou externa é rejeitada. |
+| AUTH-U07–U08 | Unidade | RF02, RNF03 | O limitador bloqueia por e-mail e por IP, separadamente, e libera após a janela. |
+| AUTH-U09–U11 | Unidade | RF02, RNF04 | Sessão ausente ou sem ID não concede acesso. O servidor retorna o ID de uma sessão válida. |
+
+Os testes unitários de sessão substituem Auth.js por um retorno controlado. Os testes de integração usam PostgreSQL `testing`, com dados fictícios e rollback, e exercitam os serviços de cadastro e credenciais.
+
+### Resultados executados
+
+- `npm.cmd test` em 30/11/2026 com Vitest 5.1.2, cinco arquivos aprovados, **28 testes aprovados e zero reprovados**. Os 12 casos anteriores foram preservados. Os 16 novos casos da tabela passaram, cinco de integração e 11 unitários.
+- Sete verificações HTTP complementares passaram no build local com as conexões de banco desabilitadas. Foram verificados os formulários públicos, o redirecionamento anônimo, o 403 por origem externa, o 422 de validação, o 401 de escrita sem sessão, a sessão e a saudação com JWT sintético assinado e o logout com CSRF, limpeza de cookie e redirecionamento. O JWT foi criado apenas para esta verificação. A emissão real após o envio dos formulários e o comportamento visual permanecem para o roteiro manual.
+- Na primeira rodada HTTP, a asserção do texto da página falhou por codificação do terminal. Depois, o logout limpava o cookie, mas redirecionava à raiz. O redirecionamento passou a usar a origem canônica e o reteste passou.
+- Permaneceu o aviso de depreciação do driver `pg` observado na Tarefa 02.
+
+### Verificação de estabilidade dos testes de integração
+
+O desenvolvedor informou uma execução com 27 aprovados e um reprovado. O caso AUTH-I01 falhou após 2.053 ms ao abrir a transação, com a mensagem `Unable to start a transaction in the given time`. O Prisma aplicava o `maxWait` padrão de 2 s para adquirir a transação. O limite de 15 s configurado era para executá-la depois da abertura.
+
+Em `testing`, uma sondagem sem escrita mediu 1.631 ms na primeira consulta em um pool novo, 50 ms na consulta seguinte e 102 ms para abrir a transação após a consulta inicial. O resultado mostra o custo do primeiro acesso. O estado de suspensão do Neon no momento da falha humana não pôde ser confirmado.
+
+As suítes de integração agora executam em série. Cada arquivo faz `SELECT 1` antes dos casos, reutiliza seu cliente e encerra o pool ao terminar. As transações têm até 10 s para iniciar e mantêm 15 s de execução. O limite do Vitest para o caso de integração é de 30 s. As asserções, o rollback dos dados fictícios e os 28 casos foram preservados, sem retries.
+
+| Execução consecutiva de `npm.cmd test` | Aprovados | Reprovados | Duração |
+|---|---:|---:|---:|
+| 1 | 28 | 0 | 11,85 s |
+| 2 | 28 | 0 | 11,60 s |
+| 3 | 28 | 0 | 9,94 s |
+
+O `DeprecationWarning` apareceu nas três execuções mesmo com os arquivos de integração em série. A pilha de `--trace-deprecation` mostra `PgTransaction.queryRaw` e `PgTransaction.performIO` de `@prisma/adapter-pg` 7.10.1 chamando `Client.query` de `pg` 8.23.1 quando a conexão já tinha trabalho enfileirado. O aviso permaneceu visível. Nenhuma dependência foi alterada.
+
+### Validação manual no navegador
+
+O desenvolvedor humano informou a aprovação dos **12 de 12 itens do checklist manual**. A validação contemplou as telas de login e cadastro, a validação dos campos, o cadastro válido, o dashboard autenticado, o logout, a proteção de rotas, a rejeição de senha incorreta, o login válido, a rejeição de e-mail duplicado e a responsividade a 320 px.
+
+O **teste manual de bloqueio por tentativas consecutivas de login** permanece pendente e está fora da contagem dos 12 itens aprovados. Os testes unitários do limitador (AUTH-U07 e AUTH-U08) já haviam passado.
+
+#### Roteiro de referência
+
+1. No navegador, abra `/dashboard` sem sessão e confira o redirecionamento a `/login`.
+2. Acesse `/cadastro` por teclado. Em largura de 320 px, confira leitura dos rótulos, foco visível, ausência de rolagem horizontal e aviso de privacidade.
+3. Envie uma senha curta e uma confirmação divergente. Confira as mensagens. Cadastre um usuário fictício em um ambiente autorizado e confira o indicador de envio, a autenticação automática e a saudação no Início.
+4. Saia. Confirme o retorno ao login e tente reabrir `/dashboard`. Entre novamente com e-mail em maiúsculas e senha correta.
+5. Confira a mensagem genérica com senha errada e com um e-mail inexistente. Tente cadastrar o primeiro e-mail novamente e verifique o erro de duplicidade.
+6. Em um login fictício dedicado, envie seis tentativas em menos de 15 minutos. Confira que a sexta falha mesmo com a senha correta e que o acesso volta após o fim da janela.
