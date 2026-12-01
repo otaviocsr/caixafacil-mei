@@ -66,3 +66,32 @@
 **Atividades realizadas** — A árvore estava limpa antes da integração. Após atualizar as referências remotas, confirmei `origin/develop` em `c2bd120`, `feature/database-setup` em `7735b0f` e `origin/main` em `27d072e`. O histórico exclusivo de `origin/main` modificava somente o README. O merge local gerou conflito apenas nesse arquivo. A resolução preservou a visão, as funcionalidades planejadas, a stack e a estrutura acrescentadas por Otávio e incorporou o estado atual da aplicação e os comandos de instalação, configuração, migração, seed e testes da Tarefa 02.
 
 **Validação da integração** — Lint, tipagem e build passaram. O Vitest voltou a aprovar 12 de 12 testes, com o aviso de depreciação de `pg` já registrado. A execução acessou somente o banco de testes. O merge fica pendente de commit e aprovação humana.
+
+## Tarefa 03 — Cadastro, login e proteção de sessão
+
+**Ferramenta** — Codex, assistente de desenvolvimento.
+
+**Prompt recebido, em síntese** — Implementar RF01 e RF02 com os protótipos P01 e P02, validação Zod de cadastro, bcryptjs, autenticação Credentials e JWT, validação de origem, limitação de login, verificação de sessão no servidor e Início provisório. Preservar a persistência e os testes anteriores, testar somente em testing e registrar instruções, resultados e limitações. Não publicar alterações nem iniciar operações financeiras.
+
+**Intervenções humanas** — O desenvolvedor informou a validação dos 12 testes da Tarefa 02, a restauração de `develop`, o fim da integração da documentação e a abertura do PR #3. A árvore estava limpa em `493b467`. O GitHub confirmou o PR #3 aberto. Após atualizar as referências, criei `feature/authentication` a partir de `feature/database-setup`. A nova branch depende do PR #3 para integrar a base de persistência em `develop`.
+
+**Resposta técnica e atividades**
+
+- Implementei cadastro validado no servidor, normalização de e-mail, tratamento da chave única existente e armazenamento apenas de bcrypt. O limite de 72 bytes evita o truncamento do algoritmo.
+- Liguei Auth.js Credentials à entidade Usuario e ao JWT em cookie. O login usa erro genérico para credenciais inválidas, comparação bcrypt também para conta inexistente, validação de origem e limites em memória por e-mail e IP. O cadastro emite sessão para a identidade recém-criada em contexto restrito à requisição.
+- Implementei as telas inspiradas em P01 e P02, ações de formulário, saída e página interna sem dados financeiros. O auxiliar de sessão entrega o ID autenticado às futuras operações.
+- Mantive o schema e o lockfile. Não apliquei migrações. O teste automatizado usou apenas `testing` com dados fictícios e rollback. A verificação HTTP desabilitou as conexões de banco.
+
+**Dificuldades e correções** — Ajustei a tipagem dos erros de formulário para aceitar listas somente leitura e o logger para nunca registrar o conteúdo bruto de erros do Auth.js. Usei critérios HTTP compatíveis com a codificação do terminal. O primeiro teste de logout mostrou que o cookie era apagado, mas o destino era a raiz. Fixei os destinos e a origem de redirecionamento no Auth.js e confirmei o retorno ao Login.
+
+**Resultados** — Lint, tipagem e build passaram. A auditoria do npm reportou zero vulnerabilidades conhecidas. Vitest aprovou 28 de 28 testes e as sete verificações HTTP passaram. O aviso de depreciação do driver `pg` permaneceu. O limitador é local ao processo e depende de um proxy confiável para identificar o IP.
+
+**Validação humana no navegador** — O desenvolvedor informou a aprovação dos 12 de 12 itens do checklist manual. A validação incluiu as telas de login e cadastro, a validação dos campos, o cadastro válido, o dashboard autenticado, o logout, a proteção de rotas, a rejeição de senha incorreta, o login válido, a rejeição de e-mail duplicado e a responsividade a 320 px. O teste manual específico de bloqueio por tentativas consecutivas de login permanece pendente, fora da contagem dos itens aprovados.
+
+### Investigação de instabilidade no Vitest
+
+**Intervenção humana** — O desenvolvedor relatou 27 testes aprovados e a falha de AUTH-I01 após 2.053 ms, em `withUsuario`, ao abrir a transação Prisma. Solicitou diagnóstico de latência, concorrência e depreciação do driver, preservação das asserções e três execuções completas.
+
+**Diagnóstico e correção** — O prazo de aquisição do Prisma continuava em 2 s, apesar do prazo de execução de 15 s. Os arquivos de integração podiam inicializar pools independentes ao mesmo tempo. A sondagem em `testing` mediu 1.631 ms no primeiro `SELECT 1`, 50 ms no seguinte e 102 ms para abrir uma transação depois da consulta. Não foi possível confirmar se o compute estava suspenso na falha do desenvolvedor. Separei os projetos Vitest para serializar somente os arquivos de integração, centralizei a preparação e o encerramento do cliente, defini 10 s para aquisição, mantive 15 s para execução e reservei 30 s para o caso de integração. Nenhum teste, asserção ou rollback foi removido. Nenhum retry foi acrescentado.
+
+**Resultados** — A execução diagnóstica com rastreamento passou os 28 casos antes da correção, sem reproduzir a falha intermitente. Após a correção, três execuções consecutivas passaram com 28 de 28 e zero reprovados em cada uma. O lint interpretou o nome inicial do auxiliar como um hook de React. Renomeei o auxiliar para `setupTestingDatabase` e repeti a sequência. As três execuções finais passaram em 11,85 s, 11,60 s e 9,94 s, e lint e tipagem passaram. O aviso de depreciação persistiu. A pilha o localizou na chamada do adaptador Prisma PostgreSQL ao `pg` 8.23.1, mesmo após serializar as suítes. A advertência foi mantida visível e as versões foram preservadas. Todas as operações de diagnóstico e testes utilizaram apenas `testing`.

@@ -1,9 +1,26 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
+
+const integrationTests = "tests/integration/**/*.test.{ts,tsx}";
 
 export default defineConfig({
   test: {
     environment: "node",
-    testTimeout: 20000,
-    include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+    projects: [
+      {
+        test: {
+          name: "unitarios",
+          include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
+          exclude: [...configDefaults.exclude, integrationTests],
+        },
+      },
+      {
+        test: {
+          name: "integracao",
+          include: [integrationTests],
+          fileParallelism: false,
+          testTimeout: 30000,
+        },
+      },
+    ],
   },
 });
