@@ -58,7 +58,7 @@ export function Lancamentos({ hoje, novo }: { hoje: string; novo?: Tipo }) {
     setEdicao(undefined);
     setAlvo(undefined);
     setAviso(mensagem);
-    void mutate((key) => typeof key === "string" && key.startsWith(`${rota}?`));
+    void mutate((key) => typeof key === "string" && key.startsWith(`${rota}?`), undefined, { revalidate: true });
     void mutate(chaveResumoFinanceiro, undefined, { revalidate: true });
   }
 

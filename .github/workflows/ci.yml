@@ -1,0 +1,84 @@
+name: Integração contínua
+
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  qualidade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_EPHEMERAL_CI: '1'
+      NEXT_TELEMETRY_DISABLED: '1'
+      TZ: America/Sao_Paulo
+    services:
+      development:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ephemeral-ci-only
+          POSTGRES_DB: dev_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U ci -d dev_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      testing:
+        image: postgres:16
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ephemeral-ci-only
+          POSTGRES_DB: test_ci
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U ci -d test_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Instalar dependências
+        run: npm ci
+      - name: Gerar Prisma Client
+        run: npm exec -- prisma generate
+      - name: Lint
+        run: npm run lint
+      - name: Verificar tipagem
+        run: npm run typecheck
+      - name: Testes unitários
+        run: npm test -- --project unitarios
+      - name: Configurar os serviços PostgreSQL efêmeros
+        env:
+          DEV_PORT: ${{ job.services.development.ports[5432] }}
+          TEST_PORT: ${{ job.services.testing.ports[5432] }}
+        run: |
+          password=ephemeral-ci-only
+          echo "::add-mask::$password"
+          dev="postgresql://ci:${password}@127.0.0.1:${DEV_PORT}/dev_ci"
+          test="postgresql://ci:${password}@127.0.0.1:${TEST_PORT}/test_ci"
+          echo "::add-mask::$dev"
+          echo "::add-mask::$test"
+          printf 'DATABASE_URL=%s\nDIRECT_URL=%s\nTEST_DATABASE_URL=%s\nTEST_DIRECT_URL=%s\n' \
+            "$dev" "$dev" "$test" "$test" >> "$GITHUB_ENV"
+      - name: Migrar e semear os serviços efêmeros
+        run: |
+          DB_TARGET=development npm run db:migrate
+          DB_TARGET=development npm run db:seed
+          DB_TARGET=testing npm run db:migrate
+          DB_TARGET=testing npm run db:seed
+          npm run db:check -- --migration
+      - name: Testes de integração
+        run: npm test -- --project integracao
+      - name: Build do Next.js
+        run: npm run build
