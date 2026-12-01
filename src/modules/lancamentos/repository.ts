@@ -1,5 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client";
-import { dataCivil } from "../../lib/datas";
+import { dataCivil, intervaloAno, intervaloMes } from "../../lib/datas";
 import type { EntradaLancamento } from "./schemas";
 
 const selecao = {
@@ -33,16 +33,21 @@ export function consultarVinculo(db: Prisma.TransactionClient, usuarioId: string
   return db.lancamento.findFirst({ where: { id, usuarioId }, select: { contaId: true } });
 }
 
+export function agruparLancamentos(db: Prisma.TransactionClient, where: Prisma.LancamentoWhereInput & { usuarioId: string }) {
+  return db.lancamento.groupBy({ by: ["tipo"], where, _sum: { valorCentavos: true }, _count: true });
+}
+
+export function faturamentoAnual(db: Prisma.TransactionClient, usuarioId: string, ano: string) {
+  return db.lancamento.aggregate({
+    where: { usuarioId, tipo: "RECEITA", data: intervaloAno(ano) }, _sum: { valorCentavos: true },
+  });
+}
+
 export async function consultarLancamentos(
   db: Prisma.TransactionClient, usuarioId: string, mes: string, pagina: number, tipo?: string, categoriaId?: string,
 ) {
-  const inicio = dataCivil(`${mes}-01`);
-  const fim = new Date(inicio);
-  fim.setUTCMonth(fim.getUTCMonth() + 1);
-  const where = { usuarioId, data: { gte: inicio, lt: fim }, tipo, categoriaId };
-  const totais = await db.lancamento.groupBy({
-    by: ["tipo"], where, _sum: { valorCentavos: true }, _count: true,
-  });
+  const where = { usuarioId, data: intervaloMes(mes), tipo, categoriaId };
+  const totais = await agruparLancamentos(db, where);
   const totalPaginas = Math.max(1, Math.ceil(totais.reduce((n, row) => n + row._count, 0) / tamanhoPagina));
   const paginaAtual = Math.min(pagina, totalPaginas);
   const itens = await db.lancamento.findMany({

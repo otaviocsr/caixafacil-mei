@@ -7,6 +7,7 @@ import { formatarCentavos } from "@/lib/dinheiro";
 import type { CategoriaDTO, LancamentoDTO, ListaLancamentos, Tipo } from "@/modules/lancamentos/schemas";
 import { buscar } from "./api";
 import { controle, Formulario } from "./formulario";
+import { chaveResumoFinanceiro } from "../ui/cache-financeiro";
 
 type Edicao = { tipo: Tipo; registro?: LancamentoDTO };
 const rota = "/api/lancamentos";
@@ -58,6 +59,7 @@ export function Lancamentos({ hoje, novo }: { hoje: string; novo?: Tipo }) {
     setAlvo(undefined);
     setAviso(mensagem);
     void mutate((key) => typeof key === "string" && key.startsWith(`${rota}?`));
+    void mutate(chaveResumoFinanceiro, undefined, { revalidate: true });
   }
 
   async function excluir() {

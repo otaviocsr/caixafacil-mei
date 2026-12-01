@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { dataValida, diaAtual } from "../../lib/datas";
 import { maxCentavos } from "../../lib/dinheiro";
+import { mesSchema } from "../../lib/periodos";
 
 export const tipoSchema = z.enum(["RECEITA", "DESPESA"], { error: "Selecione receita ou despesa." });
 export const idSchema = z.string().trim().min(1).max(128);
@@ -18,7 +19,7 @@ export function entradaLancamento(hoje = diaAtual()) {
 }
 
 export const filtroSchema = z.object({
-  mes: z.string().regex(/^(?!0000)\d{4}-(0[1-9]|1[0-2])$/, "Informe um mês válido.").optional(),
+  mes: mesSchema.optional(),
   tipo: tipoSchema.optional(),
   categoriaId: idSchema.optional(),
   pagina: z.string().regex(/^[1-9]\d{0,6}$/, "Informe uma página válida.").optional().transform((n) => Number(n ?? 1)),
