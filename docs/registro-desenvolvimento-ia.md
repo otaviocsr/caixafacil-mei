@@ -129,3 +129,21 @@
 **Resultados** — Lint, tipagem e build passaram. Vitest aprovou 85 de 85 testes, incluindo os 60 anteriores, e confirmou concorrência real e rollback em testing. O aviso de depreciação de `pg` persistiu. A auditoria reportou zero vulnerabilidades conhecidas e a varredura de 97 arquivos elegíveis ao Git encontrou zero correspondências com os valores sensíveis comparados. Não houve mudança no schema, nas migrações ou nas dependências.
 
 **Validação humana no navegador** — O desenvolvedor informou a aprovação dos 16 itens do checklist. Em `development`, cadastrou e baixou duas contas fictícias, uma conta de energia de R$ 200,00 a pagar e uma venda a prazo de R$ 700,00 a receber. Após as baixas, confirmou R$ 3.050,00 em receitas realizadas, R$ 830,00 em despesas realizadas e saldo esperado de R$ 2.220,00. Verificou sete lançamentos financeiros, total em aberto zerado, status e datas das baixas corretos e bloqueio de edição e exclusão direta dos lançamentos vinculados.
+
+## Tarefa 06 — Dashboard financeiro e Meu MEI
+
+**Ferramenta** — Codex.
+
+**Prompt recebido, em síntese** — Implementar RF10 e RF11 de acordo com os protótipos P03, P08, P09 e P10, as regras RN04 a RN06 e a configuração por ano. Preservar os 85 testes, testar em testing, documentar os limites gerenciais e produzir a matriz RF01–RF11. Sem acesso à produção, deployment ou mudanças nos dados de desenvolvimento.
+
+**Intervenções humanas** — O desenvolvedor informou a publicação do commit `7ff526e`, o PR #6 em revisão e os resultados da validação humana da Tarefa 05. Confirmei a árvore limpa, atualizei referências e verifiquei que o PR #6 estava aberto. Criei `feature/dashboard-mei` a partir de `feature/accounts`. A integração depende do PR #6. Os totais informados na Tarefa 05 são referência para a futura validação manual, sem tratá-los como execução do dashboard.
+
+**Decisões e implementação** — Reutilizei as agregações de lançamentos e o acesso a contas, com intervalos de datas civis e filtros pelo titular. O dashboard lê os agregados e o resumo de contas no mesmo snapshot. O saldo usa somente movimentos realizados e o faturamento apenas receitas do ano. A classificação usa comparação inteira para evitar que arredondamento na tela mude o alerta. O limite de 2026 é centralizado e anos ausentes mantêm o faturamento sem referência de limite. Os resumos SWR são invalidados após lançamentos e baixas. O cadastro de contas também atualiza o resumo de vencimentos.
+
+**Dificuldades e correções** — A primeira checagem TypeScript não distinguia o retorno com limite do retorno sem configuração, porque o tipo da situação era alargado para texto. Preservei os valores literais da situação para separar os dois casos na interface. Tipagem e build passaram na repetição.
+
+**Resultados** — Lint, tipagem, build e a suíte final passaram. Vitest aprovou 105 de 105 casos, incluindo os 85 anteriores. O aviso de depreciação de `pg` permaneceu. Oito verificações HTTP passaram com as conexões de banco desativadas. A auditoria reportou zero vulnerabilidades conhecidas e a inspeção de 111 arquivos elegíveis ao Git não encontrou correspondências com os valores sensíveis comparados. Registrei a matriz RF01–RF11 em `TestCasePlan.md`, mantendo como pendentes as verificações manuais ainda não realizadas. Nenhum dado de desenvolvimento foi alterado, e produção não foi acessada.
+
+**Validação humana no navegador** — O desenvolvedor informou que os 16 itens do checklist da Tarefa 06 foram marcados como concluídos. Separadamente, descreveu prints que demonstram receitas, despesas e saldo corretos no dashboard, consistência com Meu MEI, atenção em R$ 67.849,99, situação crítica em R$ 97.849,99 com restante zerado, consulta de 2025 com faturamento zerado e limite não configurado e o aviso sobre as limitações fiscais do acompanhamento gerencial. A matriz em `TestCasePlan.md` registra os dois tipos de evidência em RF10 e RF11.
+
+**Melhoria visual pendente** — Formatar o percentual com duas casas decimais, preservando os cálculos e a classificação exata em centavos. A exibição deve evitar que o arredondamento imediatamente abaixo de 80% ou 100% sugira que o marco foi atingido.

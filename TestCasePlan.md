@@ -149,3 +149,61 @@ Após as baixas, confirmou R$ 3.050,00 em receitas realizadas, R$ 830,00 em desp
 3. Confira em **Lançamentos** que o cadastro das contas não alterou os totais. Abra uma confirmação de baixa e cancele.
 4. Confirme a baixa de cada conta. Verifique os estados, as datas, o total em aberto e os lançamentos gerados com os sinais corretos.
 5. Em **Lançamentos**, confira valor, categoria, total e vínculo gerado. Verifique que a edição e a exclusão direta não estão disponíveis.
+
+## Tarefa 06 — Dashboard e Meu MEI
+
+| ID | Tipo | Requisitos | Resultado esperado |
+|---|---|---|---|
+| RES-U01–U02 | Unidade | RF10, RN04, RNF06 | Obtém saldo positivo, negativo e zero e encerra o mês e o ano antes do primeiro dia do período seguinte. |
+| RES-U03–U04 | Unidade | RF11, RN05, RN06 | Com limite de R$ 81.000,00, classifica R$ 64.799,99 como normal, R$ 64.800,00 e R$ 80.999,99 como atenção, R$ 81.000,00 e R$ 81.000,01 como crítico. Mantém percentual acima de 100% e saldo de limite com piso zero. |
+| RES-U05 | Unidade | RF11, RN05 | Valida a configuração por ano e preserva o faturamento quando o ano está sem limite. |
+| RES-U06–U07 | Unidade dos handlers | RF10, RF11, RNF03, RNF04 | Rejeita acesso sem sessão com 401 e parâmetros inválidos com 422 antes da consulta. |
+| RES-I01–I02 | Integração | RF10, RF11, RN04, RN05 | Soma por mês e ano na virada de dezembro para janeiro, preserva o estado vazio e exclui despesas e receitas de outros anos do faturamento. |
+| RES-I03 | Integração | RF08–RF11, RN04, RN05, RN09 | Mostra contas abertas em resumo separado e inclui lançamentos gerados por baixa uma vez. |
+| RES-I04 | Integração | RF10, RF11, RN10 | Isola os saldos, faturamentos e contas de usuários distintos. |
+| RES-I05 | Integração | RF03, RF05, RF10, RF11 | Criação, edição e exclusão mudam os próximos resumos consultados. |
+
+### Resultados executados
+
+- Em 01/12/2026, a execução final de `npm.cmd test` aprovou **105 de 105 testes** em 12 arquivos, com zero reprovações, em 32,15 s. Foram preservados os 85 casos anteriores e acrescentados 15 unitários e cinco de integração. O aviso de depreciação de `pg` permaneceu.
+- Nas integrações, apenas `testing` recebeu dados fictícios, com aquecimento, arquivos em série e rollback. As fronteiras do limite foram testadas em unidade, sem alterar lançamentos de `development`.
+- O build local passou em oito verificações HTTP com conexões de banco desabilitadas, incluindo redirecionamentos anônimos, respostas 401, renderização das páginas com sessão sintética e rejeição de mês e ano inválidos com 422.
+
+### Validação humana no navegador
+
+O desenvolvedor humano marcou os **16 itens do checklist como concluídos**. O resultado do checklist abrange a validação manual da Tarefa 06. As evidências individuais descritas pelo desenvolvedor estão registradas abaixo.
+
+| Requisito | Cenário demonstrado pelos prints, conforme relato do desenvolvedor |
+|---|---|
+| RF10 | Dashboard com receitas, despesas e saldo calculados corretamente. |
+| RF10 e RF11 | Valores consistentes entre o dashboard e Meu MEI. |
+| RF11 | Faturamento de R$ 67.849,99 em situação de atenção. |
+| RF11 | Faturamento de R$ 97.849,99 em situação crítica, com valor restante zerado. |
+| RF11 | Consulta de 2025 com faturamento zerado e mensagem de limite não configurado. |
+| RF11 | Aviso sobre as limitações fiscais do acompanhamento gerencial. |
+
+**Melhoria visual pendente** — Exibir o percentual com duas casas decimais, preservando os cálculos e a classificação exata em centavos. A apresentação deve evitar que valores imediatamente abaixo de 80% ou 100% sejam interpretados como tendo atingido o marco por causa do arredondamento.
+
+### Matriz de rastreabilidade do MVP
+
+| RF | Implementação | Cobertura automatizada | Validação humana registrada |
+|---|---|---|---|
+| RF01 | Cadastro | AUTH-I01–I02, AUTH-U01–U05 | Aprovada na Tarefa 03. |
+| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U11 e verificações HTTP da Tarefa 03 | Funcional aprovada. Teste manual de bloqueio de tentativas pendente. |
+| RF03 | Receitas | FIN-U01–U05, FIN-I01 | Aprovada na Tarefa 04. |
+| RF04 | Despesas | FIN-U01–U05, FIN-I02 | Aprovada na Tarefa 04. |
+| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. |
+| RF06 | Categorias padrão | BD-09, FIN-I02 e FIN-I05 | Aprovada na Tarefa 04. |
+| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05 | Lista, filtros e totais aprovados. Paginação manual acima de 20 pendente. |
+| RF08 | Cadastrar e listar contas | CTA-U01–U05, CTA-I01–I03 | Aprovada na Tarefa 05. |
+| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. |
+| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. |
+| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Formatação do percentual pendente como melhoria visual. |
+
+### Roteiro manual de referência
+
+1. Entre com a conta usada na validação da Tarefa 05 e selecione o mês correspondente aos sete lançamentos. Compare com os valores informados pelo desenvolvedor: R$ 3.050,00 em receitas, R$ 830,00 em despesas e saldo esperado de R$ 2.220,00.
+2. Selecione um mês sem lançamentos. Confira o estado vazio e compare o saldo de outro período com a lista. Em ambiente de teste isolado com saldo negativo, confira a sinalização em texto e cor.
+3. Em um ambiente de validação autorizado, confira o resumo de contas em aberto e se a baixa desaparece da lista de próximas contas e entra nos totais ao retornar ao Início.
+4. Em **Meu MEI**, confira o ano corrente, a marca de 80%, o valor restante e a mensagem gerencial. Consulte um ano sem configuração para confirmar que o limite de 2026 não se propaga.
+5. Em um ambiente de teste isolado, valide os cinco casos de fronteira de RES-U03 e confirme que a barra para em 100% com percentual textual acima de 100%. Confira telas e navegação em largura de 320 px e no desktop.

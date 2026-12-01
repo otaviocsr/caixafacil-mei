@@ -34,6 +34,15 @@ export async function buscarContas(db: Prisma.TransactionClient, usuarioId: stri
   return { itens, totalEmAberto: itens.reduce((total, item) => total + (item.status === "ABERTA" ? item.valorCentavos : 0), 0) };
 }
 
+export function buscarProximasContas(db: Prisma.TransactionClient, usuarioId: string) {
+  return db.conta.findMany({
+    where: { usuarioId, status: "ABERTA" },
+    orderBy: [{ vencimento: "asc" }, { criadoEm: "asc" }, { id: "asc" }],
+    take: 3,
+    select: { id: true, tipo: true, descricao: true, vencimento: true, valorCentavos: true },
+  });
+}
+
 export async function marcarContaBaixada(db: Prisma.TransactionClient, usuarioId: string, id: string, data: Date) {
   const [conta] = await db.conta.updateManyAndReturn({
     where: { id, usuarioId, status: "ABERTA" },

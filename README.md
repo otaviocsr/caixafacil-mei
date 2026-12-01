@@ -2,7 +2,7 @@
 
 Aplicação web para controle financeiro simples de microempreendedores individuais (MEIs). O projeto reúne contas a pagar e a receber, lançamentos de receitas e despesas, categorias e acompanhamento do limite anual de faturamento.
 
-> **Estado atual** — A persistência PostgreSQL, o acesso autenticado, a navegação principal, os lançamentos financeiros e o controle de contas a pagar e a receber estão implementados. Meu MEI permanece provisório.
+> **Estado atual** — Os requisitos funcionais obrigatórios RF01 a RF11 estão implementados, incluindo o dashboard mensal e o acompanhamento gerencial do limite anual. A validação manual do dashboard e de Meu MEI está pendente.
 
 ## Funcionalidades e escopo
 
@@ -10,7 +10,7 @@ Aplicação web para controle financeiro simples de microempreendedores individu
 - Cadastro e consulta de contas a pagar e a receber, com total em aberto por tipo.
 - Registro, categorização, edição, exclusão e consulta de receitas e despesas já disponíveis.
 - Baixa de contas com geração automática do lançamento correspondente.
-- Painel financeiro e configuração do limite anual por ano planejados para as próximas etapas.
+- Painel financeiro com saldo mensal, próximos vencimentos e resumo do limite anual configurável por ano.
 - Proteção de lançamentos vinculados a baixas contra edição ou exclusão direta.
 
 ## Stack
@@ -76,7 +76,7 @@ O esquema está em `prisma/schema.prisma`. As migrações versionadas em `prisma
 - Dinheiro é armazenado em centavos inteiros positivos. Datas civis usam PostgreSQL `DATE` e metadados de auditoria usam `TIMESTAMPTZ`. Os serviços devem calcular dias e limites de mês e ano em `America/Sao_Paulo` e representar o dia civil no Prisma como meia-noite UTC.
 - O banco exige e-mail normalizado. Cadastro e login validam o formato, removem espaços externos e convertem para minúsculas antes de consultar ou gravar.
 - Categorias padrão são compartilhadas. Categorias próprias, contas e lançamentos têm titular. O banco impede referências incompatíveis ou cruzadas. Os futuros repositórios devem filtrar leituras e alterações pelo ID da sessão.
-- A categoria é obrigatória em contas e o vínculo entre conta e lançamento é único. O [ADR 001](docs/adr/001-decisoes-aprovadas-implementacao.md) define a baixa transacional e idempotente sob concorrência, a proteção dos lançamentos gerados por baixa e o limite anual configurável por ano. Essas regras de serviço e a validação de data futura permanecem planejadas.
+- A categoria é obrigatória em contas e o vínculo entre conta e lançamento é único. A baixa transacional, a proteção dos lançamentos vinculados e o limite anual seguem o [ADR 001](docs/adr/001-decisoes-aprovadas-implementacao.md). Lançamentos realizados rejeitam datas futuras.
 
 ## Scripts e verificações
 
@@ -150,6 +150,27 @@ Ao confirmar **Dar baixa**, uma conta a pagar gera uma despesa e uma conta a rec
 | `POST /api/contas/{id}/baixa` | Retorna a conta e o lançamento. Uma nova baixa retorna 201. A repetição retorna 200 com o mesmo lançamento e a data original. |
 
 As rotas reaproveitam a sessão, a validação de origem, o isolamento de cache e o 404 para recursos de outro titular. A baixa usa uma única transação PostgreSQL em `READ COMMITTED`. A atualização condicionada por ID, titular e estado `ABERTA` bloqueia a linha. Uma requisição concorrente aguarda e, após a confirmação da primeira, recupera o lançamento existente. A restrição única de `Lancamento.contaId` protege a cardinalidade no banco. Se a gravação do lançamento falhar, o estado da conta é revertido pela mesma transação.
+
+## Dashboard e Meu MEI
+
+O **Início** abre no mês atual em `America/Sao_Paulo`. O saldo do mês é a soma das receitas realizadas menos as despesas realizadas. As três contas abertas com vencimento mais antigo compõem um resumo separado. O cartão anual do Início usa o ano corrente, mesmo quando se consulta outro mês.
+
+Em **Meu MEI**, informe o ano de referência. O faturamento é a soma das receitas registradas no ano-calendário. Despesas e contas abertas ficam fora do cálculo. Lançamentos gerados por baixas entram uma vez. A classificação é normal abaixo de 80%, atenção de 80% até abaixo de 100% e crítica a partir de 100%. O valor restante tem piso zero, e o percentual continua acima de 100% quando houver excesso. Apenas a barra é limitada a 100%.
+
+| Rota protegida | Uso |
+|---|---|
+| `GET /api/dashboard?mes=AAAA-MM` | Retorna o resumo mensal, as próximas contas abertas e o resumo MEI do ano atual. |
+| `GET /api/mei/limite?ano=AAAA` | Retorna o faturamento do ano, limite, restante, percentual e situação. Ano sem limite retorna os indicadores de comparação como nulos, com situação `SEM_CONFIGURACAO`. |
+
+### Atualização dos limites
+
+O parâmetro documentado de 2026 é **R$ 81.000,00**, centralizado em `src/modules/mei/config.ts`. Para configurar um ano com valor confirmado, adicione a chave desse ano e o valor em centavos inteiros ao objeto JSON `MEI_LIMITES_ANUAIS_CENTAVOS` no ambiente do servidor e reinicie a aplicação. O exemplo abaixo reproduz somente o valor de referência já adotado.
+
+```dotenv
+MEI_LIMITES_ANUAIS_CENTAVOS='{"2026":8100000}'
+```
+
+Anos sem configuração exibem apenas o faturamento acumulado e uma indicação de limite indisponível. O acompanhamento é gerencial. Ele não apura obrigações fiscais, não aplica proporcionalidade no ano de abertura, não distingue regimes tributários específicos e não substitui orientação contábil.
 
 ## Estrutura
 

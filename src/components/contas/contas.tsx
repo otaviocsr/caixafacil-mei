@@ -8,6 +8,7 @@ import type { ContaDTO, ListaContas, TipoConta } from "@/modules/contas/schemas"
 import type { CategoriaDTO } from "@/modules/lancamentos/schemas";
 import { buscar } from "../lancamentos/api";
 import { FormularioConta } from "./formulario";
+import { chaveResumoFinanceiro } from "../ui/cache-financeiro";
 
 const rota = "/api/contas";
 
@@ -44,6 +45,7 @@ export function Contas({ hoje }: { hoje: string }) {
 
   function atualizarContas() {
     void mutate((key) => typeof key === "string" && key.startsWith(`${rota}?`), undefined, { revalidate: true });
+    void mutate(chaveResumoFinanceiro, undefined, { revalidate: true });
   }
 
   async function darBaixa() {
