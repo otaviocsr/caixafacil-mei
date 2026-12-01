@@ -2,16 +2,15 @@
 
 Aplicação web para controle financeiro simples de microempreendedores individuais (MEIs). O projeto reúne contas a pagar e a receber, lançamentos de receitas e despesas, categorias e acompanhamento do limite anual de faturamento.
 
-> **Estado atual** — A persistência PostgreSQL, o acesso autenticado, a navegação principal e o registro, edição, exclusão e consulta de receitas e despesas estão implementados. Contas e Meu MEI exibem páginas provisórias.
+> **Estado atual** — A persistência PostgreSQL, o acesso autenticado, a navegação principal, os lançamentos financeiros e o controle de contas a pagar e a receber estão implementados. Meu MEI permanece provisório.
 
-## Autenticação e funcionalidades planejadas
+## Funcionalidades e escopo
 
 - Cadastro e autenticação de usuários já disponíveis.
-- Cadastro de contas a pagar e a receber.
+- Cadastro e consulta de contas a pagar e a receber, com total em aberto por tipo.
 - Registro, categorização, edição, exclusão e consulta de receitas e despesas já disponíveis.
 - Baixa de contas com geração automática do lançamento correspondente.
-- Painel financeiro com saldos e resumo de lançamentos.
-- Configuração do limite anual de faturamento por ano.
+- Painel financeiro e configuração do limite anual por ano planejados para as próximas etapas.
 - Proteção de lançamentos vinculados a baixas contra edição ou exclusão direta.
 
 ## Stack
@@ -137,6 +136,20 @@ A lista começa no mês atual. É possível filtrar por mês, tipo e categoria, 
 | `DELETE /api/lancamentos/{id}` | Exclui um lançamento avulso do titular e retorna 204. |
 
 O JSON de criação e edição aceita `tipo`, `valorCentavos` inteiro, `data` em `AAAA-MM-DD`, `categoriaId` e `descricao` opcional. As rotas exigem sessão. Escritas exigem origem compatível com `AUTH_URL`. Registros inexistentes ou de outro titular retornam 404. Alterações diretas em lançamentos vinculados retornam 409. Dados inválidos retornam 422.
+
+## Contas a pagar e a receber
+
+Em **Contas**, troque entre **A pagar** e **A receber**. A lista é ordenada por vencimento e mostra o total em aberto do tipo selecionado. Em **Nova conta**, informe descrição, valor, vencimento e categoria compatível. Vencimentos passados e futuros são aceitos. A conta começa aberta sem gerar lançamento.
+
+Ao confirmar **Dar baixa**, uma conta a pagar gera uma despesa e uma conta a receber gera uma receita. A data usada é o dia atual em `America/Sao_Paulo`. O lançamento preserva categoria, valor, descrição e titular, aparece em **Lançamentos** e passa a compor os totais do período. A interface revalida as listas de Contas e Lançamentos. As contas abertas ficam fora dos totais realizados.
+
+| Rota | Uso |
+|---|---|
+| `GET /api/contas?tipo=A_PAGAR&status=ABERTA` | Retorna `itens` e `totalEmAberto` em centavos. Tipo e status são opcionais. O total em aberto sempre representa as contas abertas do tipo consultado. |
+| `POST /api/contas` | Cadastra conta com `tipo`, `descricao`, `valorCentavos` inteiro, `vencimento` em `AAAA-MM-DD` e `categoriaId`. Retorna 201. |
+| `POST /api/contas/{id}/baixa` | Retorna a conta e o lançamento. Uma nova baixa retorna 201. A repetição retorna 200 com o mesmo lançamento e a data original. |
+
+As rotas reaproveitam a sessão, a validação de origem, o isolamento de cache e o 404 para recursos de outro titular. A baixa usa uma única transação PostgreSQL em `READ COMMITTED`. A atualização condicionada por ID, titular e estado `ABERTA` bloqueia a linha. Uma requisição concorrente aguarda e, após a confirmação da primeira, recupera o lançamento existente. A restrição única de `Lancamento.contaId` protege a cardinalidade no banco. Se a gravação do lançamento falhar, o estado da conta é revertido pela mesma transação.
 
 ## Estrutura
 

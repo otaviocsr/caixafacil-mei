@@ -111,3 +111,21 @@
 **Resultados** — Lint, tipagem e build passaram. A suíte final passou com 60 aprovados e zero reprovados, incluindo os 28 casos anteriores. O aviso de depreciação do `pg` persistiu. As verificações HTTP confirmaram os redirecionamentos sem sessão, os 401 da API e a navegação com sessão sintética, com as conexões de banco desativadas. A auditoria reportou zero vulnerabilidades conhecidas. A varredura de 87 arquivos elegíveis ao Git encontrou zero correspondências com as credenciais verificadas. Nenhuma dependência ou migração foi alterada.
 
 **Validação humana no navegador** — O desenvolvedor informou que os 15 itens do checklist manual foram aprovados, incluindo cadastro de receitas e despesas, categorias, validação de valores e datas, edição, exclusão, filtros, totalização, navegação, responsividade a 320 px e persistência. Registrou cinco lançamentos fictícios em `development`, com R$ 2.350,00 em receitas, R$ 630,00 em despesas e saldo esperado de R$ 1.720,00. O teste manual de paginação com mais de 20 registros permanece pendente, fora da contagem dos itens aprovados.
+
+## Tarefa 05 — Contas e baixa automática
+
+**Ferramenta** — Codex.
+
+**Prompt recebido, em síntese** — Implementar RF08 e RF09 conforme o Modelo de Dados, P07, US07 e US08 e as decisões aprovadas. Cadastrar e listar contas, dar baixa de forma transacional e idempotente, integrar os lançamentos gerados, provar concorrência real e rollback em testing e registrar resultados. Preservar os 60 testes anteriores e as restrições de ambiente.
+
+**Intervenções humanas** — O desenvolvedor confirmou os 15 itens manuais da Tarefa 04, a publicação de `4de73d7` e o PR #5 com revisão solicitada a Otávio. Confirmei a árvore limpa, atualizei as referências e verifiquei que o PR #5 estava aberto. Criei `feature/accounts` sobre `feature/financial-transactions`. A integração depende do PR #5.
+
+**Decisões e atividades** — Conferi as restrições de status, categoria e vínculo existentes. Reutilizei a tabela Conta e a unicidade de `Lancamento.contaId`. A baixa usa uma atualização condicional, que adquire o bloqueio da linha, e a inserção do lançamento na mesma transação. Em `READ COMMITTED`, a concorrente aguarda e recupera o resultado confirmado se a conta já estiver baixada. A interface exige confirmação e invalida o cache de Contas e Lançamentos após a baixa. O destaque de vencidas foi mantido como opcional.
+
+**Concorrência e limpeza** — O teste de concorrência usa dois backends PostgreSQL e verifica a espera pela linha com `pg_blocking_pids`. O teste de rollback induz uma violação real da unicidade. A maioria dos casos usa rollback de fixture. Os casos que precisam de dados confirmados removem apenas o titular fictício criado pelo próprio teste, por ID e e-mail, com cascata apenas para seus registros.
+
+**Dificuldades e solução** — Duas chamadas concorrentes precisam distinguir a baixa criada do resultado já confirmado. A transação faz uma atualização condicionada a `ABERTA` e, se nenhuma linha for atualizada, consulta a conta e o lançamento pelo titular. O teste mantém o primeiro bloqueio até observar o segundo backend aguardando, para evitar que o cenário passe por acaso com chamadas sequenciais.
+
+**Resultados** — Lint, tipagem e build passaram. Vitest aprovou 85 de 85 testes, incluindo os 60 anteriores, e confirmou concorrência real e rollback em testing. O aviso de depreciação de `pg` persistiu. A auditoria reportou zero vulnerabilidades conhecidas e a varredura de 97 arquivos elegíveis ao Git encontrou zero correspondências com os valores sensíveis comparados. Não houve mudança no schema, nas migrações ou nas dependências.
+
+**Validação humana no navegador** — O desenvolvedor informou a aprovação dos 16 itens do checklist. Em `development`, cadastrou e baixou duas contas fictícias, uma conta de energia de R$ 200,00 a pagar e uma venda a prazo de R$ 700,00 a receber. Após as baixas, confirmou R$ 3.050,00 em receitas realizadas, R$ 830,00 em despesas realizadas e saldo esperado de R$ 2.220,00. Verificou sete lançamentos financeiros, total em aberto zerado, status e datas das baixas corretos e bloqueio de edição e exclusão direta dos lançamentos vinculados.

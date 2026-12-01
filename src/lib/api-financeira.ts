@@ -1,6 +1,6 @@
 import type { ZodError } from "zod";
 import { origemPermitida } from "../modules/auth/security";
-import { ErroLancamento } from "../modules/lancamentos/service";
+import { ErroFinanceiro } from "../modules/erro-financeiro";
 import { getAuthenticatedUserId } from "./session";
 
 export function erroApi(status: number, codigo: string, mensagem: string, campos?: object) {
@@ -23,7 +23,7 @@ export async function apiFinanceira(request: Request, acao: (usuarioId: string) 
     resposta.headers.set("Cache-Control", "no-store");
     return resposta;
   } catch (error) {
-    if (error instanceof ErroLancamento) {
+    if (error instanceof ErroFinanceiro) {
       const codigo = error.status === 404 ? "NAO_ENCONTRADO" : error.status === 409 ? "VINCULADO" : "VALIDACAO";
       return erroApi(error.status, codigo, error.message, error.campo ? { [error.campo]: error.message } : undefined);
     }
