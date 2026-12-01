@@ -2,7 +2,7 @@
 
 Aplicação web para controle financeiro simples de microempreendedores individuais (MEIs). O projeto reúne contas a pagar e a receber, lançamentos de receitas e despesas, categorias e acompanhamento do limite anual de faturamento.
 
-> **Estado atual** — Os requisitos funcionais obrigatórios RF01 a RF11 estão implementados, incluindo o dashboard mensal e o acompanhamento gerencial do limite anual. A validação manual do dashboard e de Meu MEI está pendente.
+> **Estado atual** — Os requisitos funcionais obrigatórios RF01 a RF11 estão implementados. O [plano de testes](TestCasePlan.md) registra a validação humana e distingue os cenários demonstrados nos prints das pendências de verificação manual.
 
 ## Funcionalidades e escopo
 
@@ -117,7 +117,7 @@ O Vitest descobre arquivos em `src/**/*.test.{ts,tsx}` e `tests/**/*.test.{ts,ts
 
 O cadastro faz login automaticamente. Se a conta for criada e a sessão não puder ser emitida, a interface encaminha para o login. A senha deve ter pelo menos oito caracteres e até 72 bytes, o limite seguro para bcrypt. O hash nunca é incluído em respostas.
 
-Os POSTs de autenticação exigem `Origin` igual à origem de `AUTH_URL`. Em produção, configure `AUTH_URL` com HTTPS para cookies `Secure`. O JWT é mantido em cookie `HttpOnly` e `SameSite=Lax`. O login limita, por processo, cinco tentativas por e-mail e 30 por IP a cada janela de 15 minutos. A contagem reinicia com o processo e não é compartilhada entre instâncias. A identificação por IP pressupõe que o proxy controle o último endereço de `X-Forwarded-For`. Sem endereço válido, aplica-se um contador compartilhado.
+Os POSTs de autenticação exigem `Origin` igual à origem de `AUTH_URL`. Em produção, configure `AUTH_URL` com HTTPS para cookies `Secure`. O JWT é mantido em cookie `HttpOnly` e `SameSite=Lax`. O login limita, por processo, cinco tentativas por e-mail e 30 por IP a cada janela de 15 minutos. A contagem reinicia com o processo e não é compartilhada entre instâncias. Na Vercel, com `VERCEL=1`, a aplicação usa o cabeçalho gerenciado `X-Vercel-Forwarded-For`. Em hospedagem própria, habilite `AUTH_TRUST_PROXY=true` somente se o proxy substituir `X-Forwarded-For` e impedir acesso direto ao servidor. Sem IP confiável, aplica-se um contador compartilhado.
 
 Páginas internas verificam a sessão no servidor. Futuras APIs protegidas devem usar `getAuthenticatedUserId()` de `src/lib/session.ts`, responder com 401 na ausência de sessão e filtrar o acesso pelo ID retornado.
 
@@ -157,6 +157,8 @@ O **Início** abre no mês atual em `America/Sao_Paulo`. O saldo do mês é a so
 
 Em **Meu MEI**, informe o ano de referência. O faturamento é a soma das receitas registradas no ano-calendário. Despesas e contas abertas ficam fora do cálculo. Lançamentos gerados por baixas entram uma vez. A classificação é normal abaixo de 80%, atenção de 80% até abaixo de 100% e crítica a partir de 100%. O valor restante tem piso zero, e o percentual continua acima de 100% quando houver excesso. Apenas a barra é limitada a 100%.
 
+O dashboard e Meu MEI exibem o percentual com duas casas decimais. A interface usa `< 80,00%`, `< 100,00%` ou `> 100,00%` se o arredondamento coincidir com um marco vizinho. Os alertas continuam baseados nos centavos exatos.
+
 | Rota protegida | Uso |
 |---|---|
 | `GET /api/dashboard?mes=AAAA-MM` | Retorna o resumo mensal, as próximas contas abertas e o resumo MEI do ano atual. |
@@ -171,6 +173,20 @@ MEI_LIMITES_ANUAIS_CENTAVOS='{"2026":8100000}'
 ```
 
 Anos sem configuração exibem apenas o faturamento acumulado e uma indicação de limite indisponível. O acompanhamento é gerencial. Ele não apura obrigações fiscais, não aplica proporcionalidade no ano de abertura, não distingue regimes tributários específicos e não substitui orientação contábil.
+
+## Integração contínua
+
+O workflow `.github/workflows/ci.yml` roda em pull requests para `develop` e `main` e em pushes nessas branches. Ele instala pelo lockfile com `npm ci`, gera o Prisma Client, executa lint, tipagem, testes unitários e, após migração e seed, as integrações e o build. Os resultados e falhas aparecem no log de cada etapa.
+
+Dois serviços PostgreSQL 16 efêmeros usam portas distintas no loopback do runner. O modo `DB_EPHEMERAL_CI=1` é aceito apenas no contexto explícito do GitHub Actions e rejeita URLs remotas, pares inconsistentes ou endpoints compartilhados. O workflow tem permissão `contents: read` e usa credenciais descartáveis, sem segredos Neon. Localmente, as integrações continuam apontando exclusivamente para o banco Neon `testing` já configurado.
+
+## Preparação para deployment
+
+- Hospede o Next.js no runtime Node.js 24 com as dependências de desenvolvimento disponíveis no build. Use `npm run build`, que gera o Prisma Client antes do build. A geração e o build não aplicam migrações.
+- Para produção, configure `AUTH_URL` com a origem HTTPS canônica e use um `AUTH_SECRET` exclusivo. Configure `DATABASE_URL` para a branch Neon de produção, preferencialmente com pooler e TLS. Mantenha os ambientes de preview e teste em branches próprias.
+- Em uma manutenção de release aprovada, confirme no painel Neon o par direto e com pooler de produção. Em um ambiente protegido e separado, exporte `NODE_ENV=production`, `DB_RELEASE_TARGET=production`, `DATABASE_URL` e `PRODUCTION_DIRECT_URL`. O caminho de manutenção rejeita a CI e endpoints que coincidam com os pares locais presentes. O config de release lê somente o ambiente do processo.
+- Após essa conferência, o caminho de manutenção versionado é `npm exec -- prisma migrate deploy --config prisma.production.config.ts` e `node prisma/seed.ts --production`, executados separadamente do build e antes de disponibilizar a aplicação. Esses comandos ficam reservados à etapa de release aprovada.
+- Após o deploy, valide a saúde e a persistência com um cadastro fictício autorizado, lançamento, baixa, dashboard e logout. Verifique os limites do plano gratuito, a latência de retomada do Neon e a capacidade do pool. A limitação de login em memória não é global entre instâncias.
 
 ## Estrutura
 

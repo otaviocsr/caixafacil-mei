@@ -147,3 +147,34 @@
 **Validação humana no navegador** — O desenvolvedor informou que os 16 itens do checklist da Tarefa 06 foram marcados como concluídos. Separadamente, descreveu prints que demonstram receitas, despesas e saldo corretos no dashboard, consistência com Meu MEI, atenção em R$ 67.849,99, situação crítica em R$ 97.849,99 com restante zerado, consulta de 2025 com faturamento zerado e limite não configurado e o aviso sobre as limitações fiscais do acompanhamento gerencial. A matriz em `TestCasePlan.md` registra os dois tipos de evidência em RF10 e RF11.
 
 **Melhoria visual pendente** — Formatar o percentual com duas casas decimais, preservando os cálculos e a classificação exata em centavos. A exibição deve evitar que o arredondamento imediatamente abaixo de 80% ou 100% sugira que o marco foi atingido.
+
+## Tarefa 07 — Revisão de qualidade e integração contínua
+
+**Ferramenta** — Codex.
+
+**Prompt recebido, em síntese** — Revisar código, segurança, testes e preparo de hospedagem com escopo funcional congelado. Ajustar a exibição do percentual, preservar os 105 testes e repetir a suíte três vezes. Configurar GitHub Actions com PostgreSQL efêmero, sem Neon, e documentar os achados e evidências sem realizar deployment.
+
+**Intervenções humanas** — O desenvolvedor informou a publicação de `a6565c9`, a integração do PR #6 e a base de 105 casos, sendo 71 unitários e 34 de integração. A validação humana da Tarefa 06 já estava documentada com 16 itens concluídos e prints relatados individualmente. Confirmei o PR #7 aberto e criei `feature/quality-ci` de `feature/dashboard-mei`. A dependência dessa base permanece até a integração do PR #7.
+
+**Resposta técnica e revisão** — Revisei as fronteiras página–API–serviço–repositório, os fluxos JWT, validação Zod, origem das escritas e escopo do titular. Conferi consultas parametrizadas, centavos e datas civis, índices, restrições e migração, disputas de baixa e cache por sessão. Revisei também rótulos, foco, mensagens e layouts responsivos existentes. A inspeção de código e as regressões automatizadas não substituem a conferência final no navegador.
+
+| Gravidade | Achado e efeito | Tratamento |
+|---|---|---|
+| Crítica | Nenhuma falha crítica foi identificada nas verificações desta revisão. | Os casos existentes de isolamento e concorrência foram preservados. |
+| Alta | Confiança implícita em cabeçalhos de IP pode contornar o limite por IP numa instalação sem proxy confiável. | O cabeçalho passa a exigir a plataforma conhecida ou opt-in explícito com proxy sanitizando o valor. O contador por e-mail permanece. |
+| Alta | A validação exclusiva de URLs Neon impedia CI com PostgreSQL local. Reutilizar URLs de projeto na CI quebraria o isolamento. | Adicionei modo explícito de CI, restrito ao loopback e a portas distintas, com dois serviços descartáveis e testes de rejeição. |
+| Alta | Checkout limpo não traz o Prisma Client gerado. O fluxo local de migrações também não servia como controle de release. | Geração no prebuild e configuração de manutenção separada, explícita e negada na CI. Nenhum comando de manutenção remota foi executado. |
+| Média | Consultas de lançamentos cacheadas e inativas podiam exibir dados antigos ao voltar ao filtro após uma mutação. | A mutação passa a limpar os dados cacheados e revalidar os consumidores ativos. |
+| Média | O limitador é por processo. A fila do adaptador PostgreSQL emite depreciação e pode exigir mudança futura antes de `pg@9`. | Mantive as versões e o aviso. Deployment deve considerar o contexto de múltiplas instâncias. |
+| Média | A cadeia de lint permanece em ESLint 9 fora de suporte. | A tentativa anterior de atualizar para a versão 10 encontrou incompatibilidade de plugins. Mantive a versão e documentei a atualização pendente. |
+| Baixa | Muitas casas decimais ou arredondamento junto aos limiares confundiam o estado de alerta. | A apresentação compartilhada usa duas casas e texto de comparação acessível, preservando as regras em centavos. |
+
+**Preparo e escopo** — A orientação de release separa geração, migração e seed do build. A compatibilidade com Node.js foi conferida localmente. A execução remota da CI, o provisionamento dos segredos de produção, a conferência do endpoint e a validação em hospedagem ficam para a etapa aprovada.
+
+**Dificuldades e decisões** — A tipagem inicial do contexto de proxy usava `ProcessEnv` completo, o que tornou as fixtures unitárias inválidas. Ajustei para o contrato de variáveis que a função realmente consome. A varredura inicial interpretou um modelo de URL com marcador de variável como correspondência. A repetição comparou as credenciais reais separadamente e distinguiu o modelo descartável da CI. No rastreamento do aviso de `pg`, BD-02 isolado reproduziu a fila de consultas de relações dentro da transação. O caso original permanece e o aviso não foi ocultado. [Ocorrência no Prisma ORM](https://github.com/prisma/orm/issues/30925)
+
+**Resultados** — Três execuções completas aprovaram 118 de 118 casos em cada rodada, em 33,14 s, 31,89 s e 31,30 s. Houve 13 novos testes unitários, com total de 84 unitários e 34 de integração. Lint, tipagem, build com geração Prisma sem credenciais, validação local do YAML, simulação do lockfile e validação do config de release com URLs fictícias passaram. A auditoria reportou zero vulnerabilidades conhecidas. A varredura final de 115 arquivos não encontrou correspondências com os cinco valores sensíveis comparados. As integrações usaram exclusivamente testing. Não executei GitHub Actions remoto, deployment ou operações em produção. As pendências de validação humana e a matriz estão em `TestCasePlan.md`.
+
+**Validação humana relatada** — O desenvolvedor informou a aprovação dos oito itens do checklist da Tarefa 07 no navegador. Os itens cobriram formatação do percentual e valores de fronteira, paginação com mais de 20 lançamentos, bloqueio de tentativas consecutivas de login, liberação após 15 minutos, atualização dos dados após alterações e troca de filtros, integração entre baixas, lançamentos e dashboard, responsividade a 320 px e proteção das rotas autenticadas.
+
+Atualizei a matriz RF01–RF11 em `TestCasePlan.md` preservando os resultados automatizados e as evidências das tarefas anteriores. A execução remota do GitHub Actions permanece pendente. Testes de usabilidade com MEIs reais seguem sem execução confirmada.

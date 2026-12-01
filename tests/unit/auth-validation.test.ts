@@ -43,6 +43,30 @@ describe("Validação de cadastro e segurança", () => {
     for (let i = 0; i < 30; i++) expect(allow(`${i}@example.invalid`, "192.0.2.99")).toBe(true);
     expect(allow(data.email, "192.0.2.99")).toBe(false);
     expect(allow(data.email, "192.0.2.100")).toBe(true);
-    expect(enderecoCliente(new Headers({ "x-forwarded-for": "192.0.2.1, 192.0.2.99" }))).toBe("192.0.2.99");
+    expect(enderecoCliente(new Headers({ "x-forwarded-for": "192.0.2.1, 192.0.2.99" }), { AUTH_TRUST_PROXY: "true" }))
+      .toBe("192.0.2.99");
+  });
+
+  it("AUTH-U12 só aceita IP de cabeçalho quando a origem do proxy é confiável", () => {
+    const headers = new Headers({
+      "x-forwarded-for": "192.0.2.99",
+      "x-vercel-forwarded-for": "192.0.2.30",
+    });
+    expect(enderecoCliente(headers, {})).toBe("unknown");
+    expect(enderecoCliente(headers, { VERCEL: "1" })).toBe("192.0.2.30");
+    expect(enderecoCliente(headers, { AUTH_TRUST_PROXY: "true" })).toBe("192.0.2.99");
+    expect(enderecoCliente(new Headers({ "x-forwarded-for": "inválido" }), { AUTH_TRUST_PROXY: "true" })).toBe("unknown");
+  });
+
+  it("AUTH-U13 aplica a janela do bloqueio por IP até o instante de expiração", () => {
+    let agora = 0;
+    const allow = criarLimitadorLogin(() => agora);
+    for (let tentativa = 0; tentativa < 30; tentativa++) {
+      expect(allow(`janela-${tentativa}@example.invalid`, "192.0.2.41")).toBe(true);
+    }
+    agora = 899999;
+    expect(allow("outro@example.invalid", "192.0.2.41")).toBe(false);
+    agora = 900000;
+    expect(allow("outro@example.invalid", "192.0.2.41")).toBe(true);
   });
 });

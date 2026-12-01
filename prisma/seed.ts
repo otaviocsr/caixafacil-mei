@@ -1,9 +1,11 @@
-import { databaseTarget } from "../src/lib/database-env.ts";
+import { databaseTarget, productionReleaseUrls } from "../src/lib/database-env.ts";
 import { createPrismaClient } from "../src/lib/db.ts";
 import { seedStandardCategories } from "./seed-categories.ts";
 
 try {
-  const target = databaseTarget();
+  const production = process.argv.includes("--production");
+  if (production) productionReleaseUrls();
+  const target = production ? "production" : databaseTarget();
   const client = createPrismaClient(target);
   try {
     const inserted = await seedStandardCategories(client);

@@ -10,8 +10,10 @@ export function origemPermitida(headers: Pick<Headers, "get">, authUrl = process
   }
 }
 
-export function enderecoCliente(headers: Pick<Headers, "get">) {
-  const forwarded = headers.get("x-forwarded-for")?.split(",").at(-1)?.trim();
+export function enderecoCliente(headers: Pick<Headers, "get">, ambiente: Record<string, string | undefined> = process.env) {
+  const header = ambiente.VERCEL === "1" ? "x-vercel-forwarded-for"
+    : ambiente.AUTH_TRUST_PROXY === "true" ? "x-forwarded-for" : null;
+  const forwarded = header ? headers.get(header)?.split(",").at(-1)?.trim() : undefined;
   return forwarded && isIP(forwarded) ? forwarded : "unknown";
 }
 

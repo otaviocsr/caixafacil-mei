@@ -70,7 +70,7 @@ O `DeprecationWarning` apareceu nas três execuções mesmo com os arquivos de i
 
 O desenvolvedor humano informou a aprovação dos **12 de 12 itens do checklist manual**. A validação contemplou as telas de login e cadastro, a validação dos campos, o cadastro válido, o dashboard autenticado, o logout, a proteção de rotas, a rejeição de senha incorreta, o login válido, a rejeição de e-mail duplicado e a responsividade a 320 px.
 
-O **teste manual de bloqueio por tentativas consecutivas de login** permanece pendente e está fora da contagem dos 12 itens aprovados. Os testes unitários do limitador (AUTH-U07 e AUTH-U08) já haviam passado.
+O **teste manual de bloqueio por tentativas consecutivas de login** ficou fora dos 12 itens aprovados na Tarefa 03. Os testes unitários do limitador (AUTH-U07 e AUTH-U08) já haviam passado. O desenvolvedor relatou a aprovação manual do bloqueio e da liberação após 15 minutos na Tarefa 07.
 
 #### Roteiro de referência
 
@@ -106,7 +106,7 @@ O desenvolvedor humano informou a aprovação dos **15 de 15 itens do checklist 
 
 Foram registrados cinco lançamentos fictícios em `development`, totalizando R$ 2.350,00 em receitas e R$ 630,00 em despesas, com saldo esperado de R$ 1.720,00.
 
-O teste manual de paginação com mais de 20 registros permanece **pendente**, fora da contagem dos itens aprovados. O teste automatizado FIN-I04 já havia passado.
+O teste manual de paginação com mais de 20 registros ficou fora dos itens aprovados na Tarefa 04. O teste automatizado FIN-I04 já havia passado. O desenvolvedor relatou a aprovação manual da paginação na Tarefa 07.
 
 #### Roteiro de referência
 
@@ -182,23 +182,23 @@ O desenvolvedor humano marcou os **16 itens do checklist como concluídos**. O r
 | RF11 | Consulta de 2025 com faturamento zerado e mensagem de limite não configurado. |
 | RF11 | Aviso sobre as limitações fiscais do acompanhamento gerencial. |
 
-**Melhoria visual pendente** — Exibir o percentual com duas casas decimais, preservando os cálculos e a classificação exata em centavos. A apresentação deve evitar que valores imediatamente abaixo de 80% ou 100% sejam interpretados como tendo atingido o marco por causa do arredondamento.
+**Melhoria visual identificada nessa validação** — O ajuste para duas casas decimais foi implementado na Tarefa 07. Os casos automatizados usam indicadores de comparação quando o arredondamento coincide com um marco. O desenvolvedor relatou a aprovação manual da formatação e dos valores de fronteira na Tarefa 07.
 
 ### Matriz de rastreabilidade do MVP
 
 | RF | Implementação | Cobertura automatizada | Validação humana registrada |
 |---|---|---|---|
 | RF01 | Cadastro | AUTH-I01–I02, AUTH-U01–U05 | Aprovada na Tarefa 03. |
-| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U11 e verificações HTTP da Tarefa 03 | Funcional aprovada. Teste manual de bloqueio de tentativas pendente. |
+| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U13 e verificações HTTP da Tarefa 03 | Fluxo aprovado na Tarefa 03. Na Tarefa 07, o desenvolvedor relatou aprovação do bloqueio, da liberação após 15 minutos e da proteção das rotas. |
 | RF03 | Receitas | FIN-U01–U05, FIN-I01 | Aprovada na Tarefa 04. |
 | RF04 | Despesas | FIN-U01–U05, FIN-I02 | Aprovada na Tarefa 04. |
-| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. |
+| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou atualização correta após alterações. |
 | RF06 | Categorias padrão | BD-09, FIN-I02 e FIN-I05 | Aprovada na Tarefa 04. |
-| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05 | Lista, filtros e totais aprovados. Paginação manual acima de 20 pendente. |
+| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05. FIN-I04 cobre 21 registros paginados, ordem e totais iguais nas duas páginas. | Lista, filtros e totais aprovados na Tarefa 04. Na Tarefa 07, o desenvolvedor relatou aprovação da paginação acima de 20 e da atualização ao alternar filtros. |
 | RF08 | Cadastrar e listar contas | CTA-U01–U05, CTA-I01–I03 | Aprovada na Tarefa 05. |
-| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. |
-| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. |
-| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Formatação do percentual pendente como melhoria visual. |
+| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com lançamentos e dashboard. |
+| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com baixas e da formatação do percentual. |
+| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Na Tarefa 07, o desenvolvedor relatou aprovação da formatação e dos valores de fronteira. |
 
 ### Roteiro manual de referência
 
@@ -207,3 +207,49 @@ O desenvolvedor humano marcou os **16 itens do checklist como concluídos**. O r
 3. Em um ambiente de validação autorizado, confira o resumo de contas em aberto e se a baixa desaparece da lista de próximas contas e entra nos totais ao retornar ao Início.
 4. Em **Meu MEI**, confira o ano corrente, a marca de 80%, o valor restante e a mensagem gerencial. Consulte um ano sem configuração para confirmar que o limite de 2026 não se propaga.
 5. Em um ambiente de teste isolado, valide os cinco casos de fronteira de RES-U03 e confirme que a barra para em 100% com percentual textual acima de 100%. Confira telas e navegação em largura de 320 px e no desktop.
+
+## Tarefa 07 — Qualidade, regressões e CI
+
+| ID | Requisito | Resultado esperado |
+|---|---|---|
+| QA-U01 | RF10, RF11, RN06 | Exibe duas casas decimais nos cartões, com `< 80,00%` e `< 100,00%` logo antes dos marcos, percentual exato nos limiares e `> 100,00%` quando o excesso seria arredondado ao marco. Cobre ainda zero e R$ 97.849,99. |
+| AUTH-U12–U13 | RF02, RNF03 | Ignora cabeçalhos de IP sem proxy confiável, usa o cabeçalho da plataforma conhecida e testa o bloqueio por IP até o instante de expiração. |
+| CFG-04–CFG-06 | Isolamento de ambientes | Aceita pares locais efêmeros apenas no modo CI explícito. Rejeita Neon, par ausente, endereço compartilhado, banco divergente e redirecionamento por parâmetros. |
+| CFG-07 | Isolamento da manutenção | Exige ambiente explícito de produção para release e rejeita coincidência com endpoint local ou contexto CI. O teste usa URLs fictícias, sem conexão. |
+
+### Resultados executados
+
+| Execução consecutiva | Aprovados | Reprovados | Duração |
+|---|---:|---:|---:|
+| 1 | 118 | 0 | 33,14 s |
+| 2 | 118 | 0 | 31,89 s |
+| 3 | 118 | 0 | 31,30 s |
+
+Foram preservados os 105 casos anteriores e acrescentados 13 unitários. O total é de 84 unitários e 34 de integração. As integrações usaram exclusivamente Neon `testing`. Uma execução separada do projeto unitário com as variáveis de contexto da CI simuladas aprovou 84 de 84.
+
+Lint, tipagem, build com geração do Prisma Client e credenciais ausentes, validação Prisma e conferência local do YAML passaram. A simulação de `npm ci` verificou o lockfile sem reinstalar pacotes. O config de release foi validado com URLs fictícias, sem conexão. A auditoria reportou zero vulnerabilidades conhecidas e a inspeção de 115 arquivos não encontrou correspondências com os valores sensíveis comparados.
+
+O caso isolado BD-02 passou e reproduziu o aviso de `pg` na leitura das três relações dentro da transação. A execução remota do GitHub Actions com os contêineres segue pendente.
+
+### Validação humana relatada
+
+O desenvolvedor humano informou a aprovação dos **oito itens do checklist da Tarefa 07** no navegador:
+
+1. Formatação do percentual de faturamento e tratamento dos valores de fronteira.
+2. Paginação com mais de 20 lançamentos.
+3. Bloqueio de tentativas consecutivas de login.
+4. Liberação do login após 15 minutos.
+5. Atualização dos dados após alterações e alternância de filtros.
+6. Integração entre baixas, lançamentos e dashboard.
+7. Responsividade a 320 px.
+8. Proteção das rotas autenticadas.
+
+O relato registra validação pelo desenvolvedor. Testes de usabilidade com MEIs reais seguem sem execução confirmada.
+
+### Roteiro de referência
+
+1. Em ambiente autorizado, repita cadastro, login e logout, confira redirecionamento sem sessão e teste o bloqueio por tentativas e a liberação após a janela de 15 minutos.
+2. Com mais de 20 lançamentos fictícios, confira a ordem, a troca de páginas e os totais do filtro inteiro.
+3. Confira criação, edição e exclusão de lançamentos, cadastro e baixa das contas e atualização dos resumos. Use o ambiente de validação separado da produção.
+4. Confira as duas telas com percentual de duas casas, os casos `< 80,00%`, `< 100,00%`, `100,00%` e `> 100,00%`, além do valor restante zerado. Repita a conferência a 320 px e por teclado.
+5. Após publicar a branch com aprovação, abra o resultado do workflow e confira as etapas de testes, migração e seed efêmeros e build. A validação local do YAML é evidência separada.

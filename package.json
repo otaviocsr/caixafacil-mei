@@ -9,13 +9,14 @@
   },
   "scripts": {
     "dev": "next dev",
+    "prebuild": "prisma generate",
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "db:check": "node --env-file=.env prisma/check-databases.ts",
+    "db:check": "node --env-file-if-exists=.env prisma/check-databases.ts",
     "db:migrate": "node --env-file-if-exists=.env prisma/migrate.ts",
     "db:seed": "node --env-file-if-exists=.env prisma/seed.ts"
   },
