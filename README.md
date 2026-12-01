@@ -2,13 +2,13 @@
 
 Aplicação web para controle financeiro simples de microempreendedores individuais (MEIs). O projeto reúne contas a pagar e a receber, lançamentos de receitas e despesas, categorias e acompanhamento do limite anual de faturamento.
 
-> **Estado atual** — A persistência PostgreSQL, o cadastro, o login, a proteção de sessão e a página interna de boas-vindas estão implementados. As operações financeiras seguem planejadas.
+> **Estado atual** — A persistência PostgreSQL, o acesso autenticado, a navegação principal e o registro, edição, exclusão e consulta de receitas e despesas estão implementados. Contas e Meu MEI exibem páginas provisórias.
 
 ## Autenticação e funcionalidades planejadas
 
 - Cadastro e autenticação de usuários já disponíveis.
 - Cadastro de contas a pagar e a receber.
-- Registro e categorização de receitas e despesas.
+- Registro, categorização, edição, exclusão e consulta de receitas e despesas já disponíveis.
 - Baixa de contas com geração automática do lançamento correspondente.
 - Painel financeiro com saldos e resumo de lançamentos.
 - Configuração do limite anual de faturamento por ano.
@@ -121,6 +121,22 @@ O cadastro faz login automaticamente. Se a conta for criada e a sessão não pud
 Os POSTs de autenticação exigem `Origin` igual à origem de `AUTH_URL`. Em produção, configure `AUTH_URL` com HTTPS para cookies `Secure`. O JWT é mantido em cookie `HttpOnly` e `SameSite=Lax`. O login limita, por processo, cinco tentativas por e-mail e 30 por IP a cada janela de 15 minutos. A contagem reinicia com o processo e não é compartilhada entre instâncias. A identificação por IP pressupõe que o proxy controle o último endereço de `X-Forwarded-For`. Sem endereço válido, aplica-se um contador compartilhado.
 
 Páginas internas verificam a sessão no servidor. Futuras APIs protegidas devem usar `getAuthenticatedUserId()` de `src/lib/session.ts`, responder com 401 na ausência de sessão e filtrar o acesso pelo ID retornado.
+
+## Lançamentos financeiros
+
+Entre e abra **Lançamentos**, ou use os atalhos **Nova receita** e **Nova despesa** no Início. Informe o valor em reais (por exemplo, `1.234,56`), a data do movimento e uma categoria padrão do mesmo tipo. A descrição é opcional. O formulário começa com a data atual em `America/Sao_Paulo` e o servidor rejeita datas futuras.
+
+A lista começa no mês atual. É possível filtrar por mês, tipo e categoria, com 20 itens por página e totais calculados para todo o filtro. A edição e a exclusão direta são bloqueadas para lançamentos vinculados a contas. A exclusão de um lançamento avulso exige confirmação na interface.
+
+| Rota | Uso |
+|---|---|
+| `GET /api/categorias?tipo=RECEITA` | Lista as categorias padrão. O tipo é opcional. |
+| `GET /api/lancamentos?mes=AAAA-MM&tipo=RECEITA&categoriaId=ID&pagina=1` | Retorna itens, totais em centavos e paginação. Os filtros são opcionais. |
+| `POST /api/lancamentos` | Cria um lançamento e retorna 201. |
+| `PUT /api/lancamentos/{id}` | Atualiza um lançamento avulso do titular e retorna 200. |
+| `DELETE /api/lancamentos/{id}` | Exclui um lançamento avulso do titular e retorna 204. |
+
+O JSON de criação e edição aceita `tipo`, `valorCentavos` inteiro, `data` em `AAAA-MM-DD`, `categoriaId` e `descricao` opcional. As rotas exigem sessão. Escritas exigem origem compatível com `AUTH_URL`. Registros inexistentes ou de outro titular retornam 404. Alterações diretas em lançamentos vinculados retornam 409. Dados inválidos retornam 422.
 
 ## Estrutura
 
