@@ -1,16 +1,12 @@
 import type { Prisma } from "../../generated/prisma/client";
 import { diaAtual } from "../../lib/datas";
 import { categoriaPadrao } from "../categorias/repository";
+import { ErroFinanceiro } from "../erro-financeiro";
 import {
   atualizarLancamento, consultarLancamentos, consultarVinculo, inserirLancamento, removerLancamento, type RegistroLancamento,
 } from "./repository";
 import { type EntradaLancamento, type FiltroLancamento, type LancamentoDTO, tipoSchema } from "./schemas";
 
-export class ErroLancamento extends Error {
-  constructor(public status: 404 | 409 | 422, message: string, public campo?: string) {
-    super(message);
-  }
-}
 
 function serializar(registro: RegistroLancamento): LancamentoDTO {
   return { ...registro, tipo: tipoSchema.parse(registro.tipo), data: registro.data.toISOString().slice(0, 10) };
@@ -19,7 +15,7 @@ function serializar(registro: RegistroLancamento): LancamentoDTO {
 async function validarCategoria(db: Prisma.TransactionClient, id: string, tipo?: string) {
   const categoria = await categoriaPadrao(db, id);
   if (!categoria || (tipo && categoria.tipo !== tipo)) {
-    throw new ErroLancamento(422, "Selecione uma categoria padrão compatível.", "categoriaId");
+    throw new ErroFinanceiro(422, "Selecione uma categoria padrão compatível.", "categoriaId");
   }
 }
 
@@ -39,8 +35,8 @@ export async function criarLancamento(db: Prisma.TransactionClient, usuarioId: s
 
 async function verificarAlteravel(db: Prisma.TransactionClient, usuarioId: string, id: string): Promise<never> {
   const registro = await consultarVinculo(db, usuarioId, id);
-  if (registro?.contaId) throw new ErroLancamento(409, "Lançamentos vinculados a contas não podem ser alterados diretamente.");
-  throw new ErroLancamento(404, "Lançamento não encontrado.");
+  if (registro?.contaId) throw new ErroFinanceiro(409, "Lançamentos vinculados a contas não podem ser alterados diretamente.");
+  throw new ErroFinanceiro(404, "Lançamento não encontrado.");
 }
 
 export async function editarLancamento(db: Prisma.TransactionClient, usuarioId: string, id: string, entrada: EntradaLancamento) {

@@ -115,3 +115,37 @@ O teste manual de paginação com mais de 20 registros permanece **pendente**, f
 3. Tente salvar valor zero, três casas decimais e data futura. Edite um lançamento e confira os campos preenchidos e os totais após salvar.
 4. Abra a exclusão, cancele e confirme novamente em um registro fictício. Confira a mensagem e o recálculo.
 5. Altere mês, tipo e categoria, incluindo um filtro vazio. Se houver mais de 20 registros no ambiente de validação, troque de página e confira que os totais representam todo o filtro.
+
+## Tarefa 05 — Contas e baixa automática
+
+| ID | Tipo | Requisitos | Resultado esperado |
+|---|---|---|---|
+| CTA-U01–U03 | Unidade | RF08, RN01, RN03, ADR-05 | Zod exige os campos, rejeita centavos inválidos e datas inexistentes, aceita vencimentos passados e futuros e distingue receita de despesa. |
+| CTA-U04–U06 | Unidade de API | RF08, RF09, RNF03, RNF04 | As três operações sem sessão retornam 401 sem acessar o banco. Escrita de origem externa é bloqueada. A criação da baixa retorna 201 e a repetição retorna 200. |
+| CTA-I01–I02 | Integração | RF08, RN01, RN03, ADR-05 | Cria contas abertas dos dois tipos, sem lançamento nem efeito nos totais realizados. Rejeita categorias incompatíveis e privadas. |
+| CTA-I03 | Integração | RF08, RF09, RN10 | Lista por tipo e vencimento, soma apenas abertas e impede baixa de conta alheia. |
+| CTA-I04 | Integração | RF09, RN09, RF05 | Cria despesa ou receita conforme o tipo da conta, preserva dados e vínculo, atualiza totais, retorna o mesmo resultado em repetição e bloqueia edição e exclusão direta. |
+| CTA-I05 | Integração | RF09, RN09 | Duas transações com PIDs distintos concorrem pela mesma linha. O PostgreSQL confirma a espera por bloqueio. Uma baixa é criada, a outra recupera o mesmo lançamento. |
+| CTA-I06 | Integração | RF09, RN09 | Uma violação real da unicidade ao gravar o lançamento reverte a atualização da conta e preserva o registro anterior. |
+| CTA-I07 | Integração | RF09, RN09 | A baixa usa o dia corrente em São Paulo para a conta e para o lançamento. |
+
+### Resultados executados
+
+- `npm.cmd test` em 01/12/2026 aprovou **85 de 85 testes** em dez arquivos, com zero reprovações, em 27,96 s. Os 60 casos anteriores foram preservados. Passaram 16 novos casos unitários e nove de integração.
+- Em CTA-I05, as duas transações usaram PIDs distintos. A primeira só confirmou após observar a segunda bloqueada por ela no PostgreSQL. O retorno da segunda apontou para o mesmo lançamento e a contagem final do vínculo foi um.
+- Em CTA-I06, o PostgreSQL rejeitou a inserção duplicada. A conta permaneceu aberta, sem data de baixa, depois da reversão. Os casos com dados confirmados concluíram a limpeza por titular fictício em testing.
+- O aviso de depreciação do driver `pg` permaneceu. Lint, tipagem e build passaram.
+
+### Validação manual no navegador
+
+O desenvolvedor humano informou a aprovação dos **16 de 16 itens do checklist manual**. Em `development`, cadastrou e baixou duas contas fictícias: uma conta de energia de R$ 200,00 a pagar e uma venda a prazo de R$ 700,00 a receber.
+
+Após as baixas, confirmou R$ 3.050,00 em receitas realizadas, R$ 830,00 em despesas realizadas, saldo esperado de R$ 2.220,00, sete lançamentos financeiros e total em aberto zerado. Também confirmou os status e as datas das baixas e o bloqueio de edição e exclusão direta dos lançamentos vinculados.
+
+#### Roteiro de referência
+
+1. Entre e abra **Contas** em tela larga e a 320 px. Alterne as abas e confira ordenação, campos, status e total em aberto.
+2. Cadastre uma conta a pagar e uma a receber, com categorias compatíveis e vencimentos em datas distintas. Tente enviar valor zero, descrição vazia e categoria ausente.
+3. Confira em **Lançamentos** que o cadastro das contas não alterou os totais. Abra uma confirmação de baixa e cancele.
+4. Confirme a baixa de cada conta. Verifique os estados, as datas, o total em aberto e os lançamentos gerados com os sinais corretos.
+5. Em **Lançamentos**, confira valor, categoria, total e vínculo gerado. Verifique que a edição e a exclusão direta não estão disponíveis.
