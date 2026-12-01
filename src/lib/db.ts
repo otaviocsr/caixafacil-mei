@@ -15,3 +15,11 @@ export function createPrismaClient(target: "development" | "testing" | "producti
     adapter: new PrismaPg({ connectionString, connectionTimeoutMillis: 10000 }),
   });
 }
+
+const runtime = globalThis as typeof globalThis & { caixaFacilPrisma?: ReturnType<typeof createPrismaClient> };
+
+export function getPrismaClient() {
+  const target = process.env.NODE_ENV === "test" ? "testing"
+    : process.env.NODE_ENV === "production" ? "production" : "development";
+  return runtime.caixaFacilPrisma ??= createPrismaClient(target);
+}

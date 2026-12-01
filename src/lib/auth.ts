@@ -1,22 +1,18 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import NextAuth, { AuthError, type User } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
-import { createPrismaClient } from "./db";
+import { getPrismaClient } from "./db";
 import { criarLimitadorLogin, enderecoCliente, origemPermitida } from "@/modules/auth/security";
 import { loginSchema } from "@/modules/auth/schemas";
 import { autenticarUsuario } from "@/modules/auth/service";
 
 const runtime = globalThis as typeof globalThis & {
-  caixaFacilPrisma?: ReturnType<typeof createPrismaClient>;
   caixaFacilLoginLimit?: ReturnType<typeof criarLimitadorLogin>;
 };
 const registration = new AsyncLocalStorage<Pick<User, "id" | "name" | "email">>();
 
 export function usuarios() {
-  const target = process.env.NODE_ENV === "test" ? "testing"
-    : process.env.NODE_ENV === "production" ? "production" : "development";
-  runtime.caixaFacilPrisma ??= createPrismaClient(target);
-  return runtime.caixaFacilPrisma.usuario;
+  return getPrismaClient().usuario;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({

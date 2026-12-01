@@ -7,6 +7,7 @@ export default defineConfig({
     environment: "node",
     projects: [
       {
+        resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
         test: {
           name: "unitarios",
           include: ["src/**/*.test.{ts,tsx}", "tests/**/*.test.{ts,tsx}"],
@@ -24,3 +25,4 @@ export default defineConfig({
     ],
   },
 });
+import { fileURLToPath } from "node:url";

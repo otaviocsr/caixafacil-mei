@@ -80,3 +80,38 @@ O **teste manual de bloqueio por tentativas consecutivas de login** permanece pe
 4. Saia. Confirme o retorno ao login e tente reabrir `/dashboard`. Entre novamente com e-mail em maiúsculas e senha correta.
 5. Confira a mensagem genérica com senha errada e com um e-mail inexistente. Tente cadastrar o primeiro e-mail novamente e verifique o erro de duplicidade.
 6. Em um login fictício dedicado, envie seis tentativas em menos de 15 minutos. Confira que a sexta falha mesmo com a senha correta e que o acesso volta após o fim da janela.
+
+## Tarefa 04 — Lançamentos e navegação
+
+| ID | Tipo | Requisitos | Resultado esperado |
+|---|---|---|---|
+| FIN-U01–U04 | Unidade | RF03, RF04, RN01, RNF05, RNF06 | Valores em pt-BR convertem para centavos inteiros dentro do limite do banco. Zero, negativos, notação imprópria e precisão inválida são rejeitados. |
+| FIN-U03, FIN-U05 | Unidade | RF03, RF04, RN02 | O dia segue `America/Sao_Paulo`. Datas futuras, inexistentes e do ano zero são rejeitadas. |
+| FIN-U06 | Unidade | RF07 | Mês e página válidos são aceitos. Filtros malformados são rejeitados. |
+| FIN-U07–U09 | Unidade dos handlers | RF03–RF07, RNF03, RNF04 | As cinco operações recusam requisições sem sessão, a escrita recusa origem externa e a identidade vem da sessão. Respostas protegidas são marcadas como não armazenáveis. |
+| FIN-I01–I02 | Integração | RF03, RF04, RF06, RN03 | Receita e despesa válidas são persistidas. Categoria incompatível é rejeitada. |
+| FIN-I03 | Integração | RF05, RF07 | Editar e excluir um registro próprio atualiza os totais da lista. |
+| FIN-I04 | Integração | RF07 | Ordena por data, filtra por mês, tipo e categoria e mantém o total nas duas páginas do cenário. |
+| FIN-I05 | Integração | RF05–RF07, RN10 | Consulta e alterações são isoladas por titular. Categoria privada de outro titular é rejeitada no cadastro e no filtro. |
+| FIN-I06 | Integração | RF05, ADR de implementação | Edição e exclusão de lançamento vinculado são rejeitadas com 409. |
+
+### Resultados executados
+
+- Em 01/12/2026, `npm.cmd test` executou oito arquivos e aprovou 60 de 60 testes, em 17,86 s. Os 28 casos anteriores foram preservados. Passaram 26 novos casos unitários e seis de integração em testing. O aviso de depreciação do `pg` permaneceu.
+- No build local, um teste HTTP com conexões aos bancos desabilitadas conferiu o redirecionamento das quatro páginas sem sessão, os cinco retornos 401 da API e a renderização da navegação nas quatro páginas com JWT sintético.
+
+### Validação manual no navegador
+
+O desenvolvedor humano informou a aprovação dos **15 de 15 itens do checklist manual**, incluindo cadastro de receitas e despesas, categorias, validação de valores e datas, edição, exclusão, filtros, totalização, navegação, responsividade a 320 px e persistência dos dados.
+
+Foram registrados cinco lançamentos fictícios em `development`, totalizando R$ 2.350,00 em receitas e R$ 630,00 em despesas, com saldo esperado de R$ 1.720,00.
+
+O teste manual de paginação com mais de 20 registros permanece **pendente**, fora da contagem dos itens aprovados. O teste automatizado FIN-I04 já havia passado.
+
+#### Roteiro de referência
+
+1. Entre e percorra Início, Lançamentos, Contas e Meu MEI pelo menu lateral. Repita a 320 px pela navegação inferior e use Sair.
+2. Pelo Início, crie uma receita e uma despesa com valor no formato brasileiro. Confira a data inicial, as categorias por tipo, os sinais e os totais da lista.
+3. Tente salvar valor zero, três casas decimais e data futura. Edite um lançamento e confira os campos preenchidos e os totais após salvar.
+4. Abra a exclusão, cancele e confirme novamente em um registro fictício. Confira a mensagem e o recálculo.
+5. Altere mês, tipo e categoria, incluindo um filtro vazio. Se houver mais de 20 registros no ambiente de validação, troque de página e confira que os totais representam todo o filtro.
