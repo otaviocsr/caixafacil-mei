@@ -177,4 +177,22 @@
 
 **Validação humana relatada** — O desenvolvedor informou a aprovação dos oito itens do checklist da Tarefa 07 no navegador. Os itens cobriram formatação do percentual e valores de fronteira, paginação com mais de 20 lançamentos, bloqueio de tentativas consecutivas de login, liberação após 15 minutos, atualização dos dados após alterações e troca de filtros, integração entre baixas, lançamentos e dashboard, responsividade a 320 px e proteção das rotas autenticadas.
 
-Atualizei a matriz RF01–RF11 em `TestCasePlan.md` preservando os resultados automatizados e as evidências das tarefas anteriores. A execução remota do GitHub Actions permanece pendente. Testes de usabilidade com MEIs reais seguem sem execução confirmada.
+Atualizei a matriz RF01–RF11 em `TestCasePlan.md` preservando os resultados automatizados e as evidências das tarefas anteriores. A execução remota do GitHub Actions ainda aguardava confirmação naquele momento. Testes de usabilidade com MEIs reais seguem sem execução confirmada.
+
+## Tarefa 08 — Preparação do deployment
+
+**Ferramenta e solicitação** — Codex. O desenvolvedor pediu a preparação do release na Vercel com Neon, a verificação do PR #8, a revisão de permissões do plano Hobby, a documentação do ambiente e dos comandos e o plano de smoke tests. Pediu retomar a execução após fechar o VS Code e manteve a exigência de autorização específica para acesso ao banco de produção e publicação.
+
+**Intervenção humana e evidências** — O desenvolvedor informou a aprovação dos oito itens da Tarefa 07 e a evidência visual da execução nº 1 de `ci.yml` no PR #8, com sucesso em 1 min 16 s. Relatou 84 testes unitários em oito arquivos e 34 de integração em cinco arquivos, total de 118 aprovados e zero reprovados. Consultei o GitHub e confirmei o sucesso da execução e das etapas, incluindo migração e seed dos contêineres, testes e build. Os números de duração e de testes foram registrados conforme a evidência relatada. [Execução nº 1](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46742317938)
+
+**Git e versão** — Na retomada em 02/12/2026, confirmei que o PR #8 já estava integrado, que `origin/develop` apontava para `e534756` e que sua árvore correspondia a `6898fc6`. `origin/main` apontava para `27d072e`, sem commits exclusivos e 14 commits atrás de `develop`. Orientei um PR manual de `develop` para `main` com commit de merge. A base candidata é `e534756`. O SHA publicável será o aprovado em `main`. [PR #8](https://github.com/otaviocsr/caixafacil-mei/pull/8)
+
+**Decisões e limitações** — O repositório é público e pertence à conta pessoal de Otávio. As regras da Vercel exigem que o proprietário importe um repositório pessoal. A solução gratuita proposta é o próprio Otávio operar a Vercel Hobby no contexto acadêmico não comercial. Registrei a separação das variáveis, a necessidade de origem HTTPS canônica, o pooler para a aplicação, o endpoint direto para migração e o config de release. O limitador de login é por instância e o plano gratuito exige atenção a cotas e latência. [Importação no Vercel](https://vercel.com/docs/git/vercel-for-github) · [Plano Hobby](https://vercel.com/docs/plans/hobby)
+
+**Estado da entrega** — Preparação documental realizada. A manutenção do Neon de produção, a publicação, os smoke tests do ambiente publicado e os testes de usabilidade com MEIs seguem sem execução confirmada. Nenhuma operação de produção, publicação, commit, push ou merge foi executada por mim nesta etapa.
+
+**Revisão de credenciais** — O `.env` está ignorado e fora dos arquivos rastreados. A inspeção não encontrou correspondências com os cinco valores sensíveis locais em 115 arquivos rastreados e 19 arquivos estáticos do build local disponível. A revisão do código confirmou que a configuração sensível é consumida no servidor e que os logs de aplicação revisados não imprimem conexões ou segredos. Logs e artefatos da futura publicação ainda precisam de conferência após o release.
+
+**Preparação do versionamento** — Após a aprovação humana da preparação, atualizei as referências e criei `docs/deployment-preparation` a partir de `origin/develop` em `e534756`. A base tinha a mesma árvore de arquivos da branch anterior. Os hashes dos três documentos foram conferidos antes e depois da troca, sem conflito nem perda das edições.
+
+**CI pós-merge** — Confirmei a execução nº 2 de `ci.yml` disparada por `push` em `develop` no commit de merge `e534756`. O GitHub registrou sucesso no job e nas etapas de lint, tipagem, migração e seed efêmeros, testes unitários e de integração e build. A contagem detalhada relatada na evidência anterior continua associada à execução nº 1. [Execução nº 2](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46770310997)

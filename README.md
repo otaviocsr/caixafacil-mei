@@ -180,13 +180,104 @@ O workflow `.github/workflows/ci.yml` roda em pull requests para `develop` e `ma
 
 Dois serviços PostgreSQL 16 efêmeros usam portas distintas no loopback do runner. O modo `DB_EPHEMERAL_CI=1` é aceito apenas no contexto explícito do GitHub Actions e rejeita URLs remotas, pares inconsistentes ou endpoints compartilhados. O workflow tem permissão `contents: read` e usa credenciais descartáveis, sem segredos Neon. Localmente, as integrações continuam apontando exclusivamente para o banco Neon `testing` já configurado.
 
+A [execução remota nº 1 do PR #8](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46742317938) concluiu com sucesso. A evidência visual relatada pelo desenvolvedor registra 1 min 16 s, 84 casos unitários em oito arquivos e 34 de integração em cinco arquivos, com 118 aprovados e zero reprovados. Esses resultados são da CI, em bancos descartáveis.
+
+A [execução nº 2](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46770310997), disparada pelo push do merge do PR #8 em `develop` (`e534756`), também concluiu com sucesso. O GitHub confirmou migração e seed efêmeros, testes unitários e de integração e build nessa execução.
+
 ## Preparação para deployment
 
-- Hospede o Next.js no runtime Node.js 24 com as dependências de desenvolvimento disponíveis no build. Use `npm run build`, que gera o Prisma Client antes do build. A geração e o build não aplicam migrações.
-- Para produção, configure `AUTH_URL` com a origem HTTPS canônica e use um `AUTH_SECRET` exclusivo. Configure `DATABASE_URL` para a branch Neon de produção, preferencialmente com pooler e TLS. Mantenha os ambientes de preview e teste em branches próprias.
-- Em uma manutenção de release aprovada, confirme no painel Neon o par direto e com pooler de produção. Em um ambiente protegido e separado, exporte `NODE_ENV=production`, `DB_RELEASE_TARGET=production`, `DATABASE_URL` e `PRODUCTION_DIRECT_URL`. O caminho de manutenção rejeita a CI e endpoints que coincidam com os pares locais presentes. O config de release lê somente o ambiente do processo.
-- Após essa conferência, o caminho de manutenção versionado é `npm exec -- prisma migrate deploy --config prisma.production.config.ts` e `node prisma/seed.ts --production`, executados separadamente do build e antes de disponibilizar a aplicação. Esses comandos ficam reservados à etapa de release aprovada.
-- Após o deploy, valide a saúde e a persistência com um cadastro fictício autorizado, lançamento, baixa, dashboard e logout. Verifique os limites do plano gratuito, a latência de retomada do Neon e a capacidade do pool. A limitação de login em memória não é global entre instâncias.
+### Estado e passagem para `main`
+
+Em 02/12/2026, o PR #8 já estava integrado e `origin/develop` estava em `e534756`, com a mesma árvore de código de `6898fc6` validada no PR. `origin/main` estava em `27d072e`, ancestral de `develop`, com zero commits exclusivos e 14 commits atrás. A base candidata do MVP é `e534756`. Após revisão humana, abra um PR com base `main` e comparação `develop`, confira a CI desse PR e use um commit de merge para manter o histórico dos integrantes. Registre o SHA efetivamente aprovado em `main` para publicação. Se o projeto já estiver conectado à Vercel, trate o merge em `main` como gatilho de publicação e aguarde a autorização e a prontidão do banco.
+
+### Configuração planejada na Vercel
+
+O GitHub identifica `otaviocsr/caixafacil-mei` como repositório público e pessoal. Otávio deve importar o repositório usando sua conta GitHub vinculada à conta Vercel e operar o projeto Hobby para a demonstração acadêmica não comercial. O acesso de Nobelino como colaborador no GitHub permite colaborar no código, mas não concede a permissão de importar um repositório pessoal na Vercel. Se o repositório ficar privado, o plano Hobby não oferece colaboração privada e impõe a verificação do autor do commit. Preserve o repositório, seus autores e a visibilidade atual. [Integração GitHub na Vercel](https://vercel.com/docs/git/vercel-for-github) · [Regras de colaboração](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) · [Plano Hobby](https://vercel.com/docs/plans/hobby)
+
+| Configuração | Valor planejado |
+|---|---|
+| Preset e raiz | `Next.js`, raiz do repositório (`.`) |
+| Runtime | Node.js 24.x, conforme `.nvmrc` e `package.json` |
+| Instalação | `npm ci --include=dev`, com lockfile e Prisma CLI disponível no build |
+| Build | `npm run build`, que executa `prebuild` com `prisma generate` |
+| Saída e branch | Saída padrão do Next.js, produção em `main` |
+| Execução | Funções Node.js para App Router, rotas HTTP e Auth.js |
+
+O build gera o cliente e não abre conexão nem roda migrations. Após as autorizações para manutenção e publicação, configure as variáveis com escopo **Production** e use a origem HTTPS que será compartilhada com o professor. Evite iniciar a importação se o botão **Deploy** já disparar a publicação. Previews devem ficar desabilitados para a entrega ou usar um ambiente próprio, sem segredos de produção. [Configuração de build](https://vercel.com/docs/builds/configure-a-build) · [Runtime Node.js](https://vercel.com/docs/functions/runtimes/node-js/node-js-versions) · [Escopo de variáveis](https://vercel.com/docs/environment-variables)
+
+### Variáveis de ambiente e origem dos valores
+
+| Variável | Obrigatoriedade e ambiente | Finalidade e obtenção segura |
+|---|---|---|
+| `DATABASE_URL` | Obrigatória na Vercel **Production** e no terminal de release. No desenvolvimento, use o valor próprio de `development`. | No Neon **Connect**, selecione `production` e habilite pooling. Use a conexão PostgreSQL com TLS. Insira no painel de segredos e, para o seed, no processo da manutenção. |
+| `AUTH_SECRET` | Obrigatória na Vercel **Production**. | Gere 32 bytes aleatórios em um gerenciador de segredos e salve um valor exclusivo da produção. |
+| `AUTH_URL` | Obrigatória na Vercel **Production**. | Origem pública canônica HTTPS, sem caminho e sem barra final. A origem das escritas precisa corresponder a ela. |
+| `TZ` | Opcional, recomendada na Vercel **Production**. | Use `America/Sao_Paulo`. Os cálculos civis também fixam esse fuso em código. |
+| `MEI_LIMITES_ANUAIS_CENTAVOS` | Opcional na Vercel **Production**. | JSON de limites confirmados em centavos por ano. Deixe ausente para usar o parâmetro documentado de 2026. |
+| `VERCEL` | Gerenciada pela plataforma, sem configuração manual. | O valor `1` permite usar o cabeçalho gerenciado de IP. |
+| `AUTH_TRUST_PROXY` | Deixe ausente na Vercel. Opcional em hospedagem própria. | Só habilite atrás de um proxy que substitua o cabeçalho e bloqueie acesso direto. |
+| `PRODUCTION_DIRECT_URL` | Obrigatória exclusivamente no terminal de release. | No mesmo painel **Connect** e na mesma branch, desabilite pooling para obter a URL direta com TLS. |
+| `DB_RELEASE_TARGET` | Obrigatória exclusivamente no terminal de release. | Defina `production` antes de chamar o config dedicado. |
+| `NODE_ENV` | Gerenciada na Vercel. Defina `production` explicitamente no terminal de release. | Seleciona execução de produção e compõe a guarda de manutenção. |
+| `DIRECT_URL`, `TEST_DATABASE_URL`, `TEST_DIRECT_URL` | Desenvolvimento e testes locais ou serviços descartáveis da CI. | Pares de cada ambiente. Mantenha ausentes do terminal de release limpo e da Vercel **Production**. |
+| `DB_TARGET` | Seletor opcional de scripts locais e de CI. | Mantenha-o ausente no release. |
+| `DB_EPHEMERAL_CI`, `CI`, `GITHUB_ACTIONS` | Contexto do workflow. | Valores definidos pelo workflow ou runner. Mantenha-os ausentes no processo de release. |
+
+### PostgreSQL de produção — executar somente após autorização específica
+
+1. No Neon, abra o projeto `caixafacil-mei` e confirme a branch **production**, o banco e as credenciais autorizadas. Compare no painel o ID do endpoint das duas conexões de produção com os endpoints de `development` e `testing`. O pooler e a conexão direta devem pertencer à mesma branch e ao mesmo banco. Escolha TLS com validação do certificado e do host, usando `sslmode=verify-full` quando disponível na configuração. O nome do banco isoladamente não identifica a branch. [Conexões Neon](https://neon.com/docs/connect/connect-from-any-app)
+2. Após autorização, selecione explicitamente **production** no SQL Editor e faça uma inspeção inicial somente de leitura. Confirme a seleção da branch no painel antes da consulta. Se houver histórico, execute também a primeira consulta da etapa 4 antes da migração. Se houver tabelas do aplicativo sem histórico, uma migração incompleta ou dados esperados de outro ambiente, interrompa e investigue antes de escrever.
+
+```sql
+SELECT current_database(), current_schema();
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public' AND table_type = 'BASE TABLE'
+ORDER BY table_name;
+SELECT to_regclass('public._prisma_migrations') IS NOT NULL AS tem_historico;
+```
+
+3. Na revisão aprovada para publicação, use um terminal de release limpo. Carregue `DATABASE_URL` e `PRODUCTION_DIRECT_URL` pelo gerenciador de segredos diretamente no processo, sem eco ou transcrição. Confirme que `DB_TARGET`, os pares locais e os marcadores de CI estão ausentes. Execute em ordem e pare ao primeiro erro. Mantenha a saída do CLI no terminal autorizado e registre somente o resultado sanitizado.
+
+```powershell
+npm.cmd ci --include=dev
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao instalar as dependências do release.' }
+npm.cmd exec -- prisma generate
+if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar o Prisma Client.' }
+$env:NODE_ENV = 'production'
+$env:DB_RELEASE_TARGET = 'production'
+npm.cmd exec -- prisma migrate deploy --config prisma.production.config.ts
+if ($LASTEXITCODE -ne 0) { throw 'Migração inconclusiva. Não continue com o seed.' }
+node prisma/seed.ts --production
+if ($LASTEXITCODE -ne 0) { throw 'Seed inconclusivo. Não publique a aplicação.' }
+npm.cmd exec -- prisma migrate status --config prisma.production.config.ts
+if ($LASTEXITCODE -ne 0) { throw 'Histórico de migrações inconclusivo.' }
+```
+
+O config de release obtém a URL direta do ambiente. O seed valida o par e usa o pooler. Use somente a migração versionada e o seed das categorias padrão. O build da Vercel não executa manutenção. [Prisma migrate deploy](https://www.prisma.io/docs/cli/v7/migrate/deploy)
+
+4. No SQL Editor da mesma branch, confira o histórico, as quatro tabelas, as chaves e restrições e as categorias. O seed inicial previsto contém **três categorias de receita e sete de despesa**. Em repetição autorizada, a expectativa é zero novas categorias.
+
+```sql
+SELECT migration_name, finished_at IS NOT NULL AS concluida,
+       rolled_back_at IS NOT NULL AS revertida
+FROM public."_prisma_migrations";
+SELECT table_name FROM information_schema.tables
+WHERE table_schema = 'public'
+  AND table_name IN ('Usuario', 'Categoria', 'Conta', 'Lancamento');
+SELECT conname FROM pg_constraint WHERE connamespace = 'public'::regnamespace;
+SELECT indexname FROM pg_indexes WHERE schemaname = 'public';
+SELECT tgname FROM pg_trigger WHERE NOT tgisinternal;
+SELECT tipo, count(*) AS total FROM public."Categoria"
+WHERE padrao AND "usuarioId" IS NULL GROUP BY tipo ORDER BY tipo;
+```
+
+Confirme `20261130000000_initial` concluída e sem reversão, as quatro tabelas, a unicidade de e-mail e de `Lancamento.contaId`, a unicidade parcial das categorias padrão, as chaves por titular e os triggers de compatibilidade das categorias. Compare com `prisma/check-databases.ts` como referência de catálogo. Seu script `db:check` verifica somente desenvolvimento e testes e deve ficar fora do release de produção.
+
+### Segurança operacional e validação após publicação
+
+Mantenha `AUTH_URL` na origem canônica HTTPS. As sessões usam JWT em cookies `HttpOnly`, `Secure` e `SameSite=Lax` nessa origem. A Vercel fornece o cabeçalho de IP gerenciado e as consultas são filtradas pelo titular da sessão. Use somente dados fictícios na demonstração. Verifique latência de retomada do Neon, cotas gratuitas e pooling. O limitador de login é por instância e reinicia com o processo. Para a demonstração acadêmica de baixo tráfego, essa proteção é parcial e não deve ser apresentada como um limite global. [Cabeçalhos da Vercel](https://vercel.com/docs/headers/request-headers)
+
+O roteiro de smoke tests está no [plano de testes](TestCasePlan.md). A preparação está documentada. A manutenção de produção, publicação e validação do ambiente publicado aguardam autorização específica. A suíte automatizada de integração permanece restrita a `testing` ou à CI efêmera.
 
 ## Estrutura
 
