@@ -186,19 +186,19 @@ O desenvolvedor humano marcou os **16 itens do checklist como concluídos**. O r
 
 ### Matriz de rastreabilidade do MVP
 
-| RF | Implementação | Cobertura automatizada | Validação humana registrada |
-|---|---|---|---|
-| RF01 | Cadastro | AUTH-I01–I02, AUTH-U01–U05 | Aprovada na Tarefa 03. |
-| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U13 e verificações HTTP da Tarefa 03 | Fluxo aprovado na Tarefa 03. Na Tarefa 07, o desenvolvedor relatou aprovação do bloqueio, da liberação após 15 minutos e da proteção das rotas. |
-| RF03 | Receitas | FIN-U01–U05, FIN-I01 | Aprovada na Tarefa 04. |
-| RF04 | Despesas | FIN-U01–U05, FIN-I02 | Aprovada na Tarefa 04. |
-| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou atualização correta após alterações. |
-| RF06 | Categorias padrão | BD-09, FIN-I02 e FIN-I05 | Aprovada na Tarefa 04. |
-| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05. FIN-I04 cobre 21 registros paginados, ordem e totais iguais nas duas páginas. | Lista, filtros e totais aprovados na Tarefa 04. Na Tarefa 07, o desenvolvedor relatou aprovação da paginação acima de 20 e da atualização ao alternar filtros. |
-| RF08 | Cadastrar e listar contas | CTA-U01–U05, CTA-I01–I03 | Aprovada na Tarefa 05. |
-| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com lançamentos e dashboard. |
-| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com baixas e da formatação do percentual. |
-| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Na Tarefa 07, o desenvolvedor relatou aprovação da formatação e dos valores de fronteira. |
+| RF | Implementação | Cobertura automatizada | Validação humana registrada | Smoke do ambiente publicado |
+|---|---|---|---|---|
+| RF01 | Cadastro | AUTH-I01–I02, AUTH-U01–U05 | Aprovada na Tarefa 03. | DEP-02 pendente |
+| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U13 e verificações HTTP da Tarefa 03 | Fluxo aprovado na Tarefa 03. Na Tarefa 07, o desenvolvedor relatou aprovação do bloqueio, da liberação após 15 minutos e da proteção das rotas. | DEP-02 pendente |
+| RF03 | Receitas | FIN-U01–U05, FIN-I01 | Aprovada na Tarefa 04. | DEP-03 pendente |
+| RF04 | Despesas | FIN-U01–U05, FIN-I02 | Aprovada na Tarefa 04. | DEP-03 pendente |
+| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou atualização correta após alterações. | DEP-03 e DEP-05 pendentes |
+| RF06 | Categorias padrão | BD-09, FIN-I02 e FIN-I05 | Aprovada na Tarefa 04. | DEP-03 e DEP-04 pendentes |
+| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05. FIN-I04 cobre 21 registros paginados, ordem e totais iguais nas duas páginas. | Lista, filtros e totais aprovados na Tarefa 04. Na Tarefa 07, o desenvolvedor relatou aprovação da paginação acima de 20 e da atualização ao alternar filtros. | DEP-03 e DEP-07 pendentes |
+| RF08 | Cadastrar e listar contas | CTA-U01–U05, CTA-I01–I03 | Aprovada na Tarefa 05. | DEP-04 pendente |
+| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com lançamentos e dashboard. | DEP-05 pendente |
+| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com baixas e da formatação do percentual. | DEP-06 e DEP-07 pendentes |
+| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Na Tarefa 07, o desenvolvedor relatou aprovação da formatação e dos valores de fronteira. | DEP-06 e DEP-07 pendentes |
 
 ### Roteiro manual de referência
 
@@ -229,7 +229,7 @@ Foram preservados os 105 casos anteriores e acrescentados 13 unitários. O total
 
 Lint, tipagem, build com geração do Prisma Client e credenciais ausentes, validação Prisma e conferência local do YAML passaram. A simulação de `npm ci` verificou o lockfile sem reinstalar pacotes. O config de release foi validado com URLs fictícias, sem conexão. A auditoria reportou zero vulnerabilidades conhecidas e a inspeção de 115 arquivos não encontrou correspondências com os valores sensíveis comparados.
 
-O caso isolado BD-02 passou e reproduziu o aviso de `pg` na leitura das três relações dentro da transação. A execução remota do GitHub Actions com os contêineres segue pendente.
+O caso isolado BD-02 passou e reproduziu o aviso de `pg` na leitura das três relações dentro da transação. A primeira execução remota foi registrada na Tarefa 08.
 
 ### Validação humana relatada
 
@@ -252,4 +252,33 @@ O relato registra validação pelo desenvolvedor. Testes de usabilidade com MEIs
 2. Com mais de 20 lançamentos fictícios, confira a ordem, a troca de páginas e os totais do filtro inteiro.
 3. Confira criação, edição e exclusão de lançamentos, cadastro e baixa das contas e atualização dos resumos. Use o ambiente de validação separado da produção.
 4. Confira as duas telas com percentual de duas casas, os casos `< 80,00%`, `< 100,00%`, `100,00%` e `> 100,00%`, além do valor restante zerado. Repita a conferência a 320 px e por teclado.
-5. Após publicar a branch com aprovação, abra o resultado do workflow e confira as etapas de testes, migração e seed efêmeros e build. A validação local do YAML é evidência separada.
+5. A confirmação do workflow remoto é registrada separadamente da validação local do YAML.
+
+## Tarefa 08 — Preparação para publicação
+
+| Etapa | Estado |
+|---|---|
+| Preparação | Revisão documental concluída. A base candidata é `develop` em `e534756`, após integração do PR #8. |
+| CI remota | Execução nº 1 de `ci.yml`, evento PR #8, concluída com sucesso. O GitHub confirma o estado do job e das etapas. A evidência visual relatada pelo desenvolvedor registra 1 min 16 s, 84 unitários em oito arquivos, 34 integrações em cinco arquivos e 118 aprovados, zero reprovados. |
+| CI pós-merge | Execução nº 2 de `ci.yml`, evento `push` em `develop`, no commit `e534756`. O GitHub confirmou sucesso de todas as etapas, incluindo migração e seed efêmeros, testes e build. |
+| Manutenção de produção | Pendente de confirmação dos destinos e autorização específica. |
+| Publicação na Vercel | Pendente de autorização e aprovação da revisão em `main`. |
+| Validação do ambiente publicado | Pendente de publicação. |
+
+[Execução nº 1 no PR #8](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46742317938) · [Execução nº 2 pós-merge](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46770310997)
+
+### Smoke tests após publicação
+
+Aguardam autorização para publicação e uso de dados fictícios em produção. Use dois usuários fictícios em sessões independentes. Registre o SHA, a URL pública, os casos executados e resultados sanitizados. A suíte de integração fica em `testing` ou na CI efêmera. O roteiro é uma verificação operacional e permanece separado dos testes de usabilidade com MEIs, ainda sem execução confirmada.
+
+| ID | Cenário | Resultado esperado |
+|---|---|---|
+| DEP-01 | Abrir a URL canônica em HTTPS | Certificado válido e tela de login disponível. |
+| DEP-02 | Cadastrar usuário fictício, autenticar, sair e visitar uma rota interna sem sessão | A sessão inicia, termina no logout e o acesso anônimo é redirecionado. |
+| DEP-03 | Criar, editar, filtrar e excluir receitas e despesas avulsas | Categorias padrão aparecem, valores e lista refletem as alterações e a exclusão exige confirmação. |
+| DEP-04 | Cadastrar uma conta a pagar e outra a receber | Categoria compatível, status aberto e ausência de efeito nos totais realizados. |
+| DEP-05 | Baixar as duas contas | Uma despesa e uma receita são geradas. O total em aberto diminui e as alterações diretas de vinculados são bloqueadas. |
+| DEP-06 | Conferir dashboard e Meu MEI | Totais concordam com os lançamentos fictícios realizados. O limite e a situação correspondem ao ano consultado. |
+| DEP-07 | Atualizar a página e trocar filtros | Os registros persistem e os totais permanecem coerentes. |
+| DEP-08 | Entrar como outro usuário fictício em sessão separada | O segundo usuário não vê valores, contas ou lançamentos do primeiro. |
+| DEP-09 | Repetir a navegação no desktop e a 320 px | Menus, formulários, tabelas e avisos permanecem utilizáveis. |
