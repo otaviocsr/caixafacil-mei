@@ -2,7 +2,7 @@
 
 Aplicação web para controle financeiro simples de microempreendedores individuais (MEIs). O projeto reúne contas a pagar e a receber, lançamentos de receitas e despesas, categorias e acompanhamento do limite anual de faturamento.
 
-> **Estado atual** — Os requisitos funcionais obrigatórios RF01 a RF11 estão implementados. O [plano de testes](TestCasePlan.md) registra a validação humana e distingue os cenários demonstrados nos prints das pendências de verificação manual.
+> **Versão 1.0.0 em produção** — Os requisitos RF01 a RF11 estão implementados. O desenvolvedor relatou 25 verificações manuais aprovadas em produção. [Aplicação oficial na Vercel](https://caixafacil-mei.vercel.app/) · [Plano de testes](TestCasePlan.md)
 
 ## Funcionalidades e escopo
 
@@ -23,21 +23,20 @@ Aplicação web para controle financeiro simples de microempreendedores individu
 
 ## Instalação e execução local
 
-Use Node.js 24 e npm 11. Com NVM compatível com `.nvmrc`, use `nvm use`. Os exemplos usam PowerShell. Em Bash, use `npm` no lugar de `npm.cmd`.
+Use Git, Node.js 24, npm 11 e acesso às branches PostgreSQL de desenvolvimento e testes. Clone o [repositório](https://github.com/otaviocsr/caixafacil-mei) e execute os comandos na raiz. Com NVM compatível com `.nvmrc`, use `nvm use`. Os exemplos usam PowerShell. Em Bash, use `npm` no lugar de `npm.cmd`.
 
 ```powershell
 npm.cmd ci
 npm.cmd exec -- prisma generate
-npm.cmd run dev
 ```
 
-Abra a mesma origem configurada em `AUTH_URL`, por padrão `http://localhost:3000`. O cadastro e o login precisam do PostgreSQL e do esquema migrado. Em uma instalação nova, crie o arquivo de configuração antes dessas operações.
+Em uma instalação nova, crie o arquivo de configuração.
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-O equivalente em Bash é `cp .env.example .env`. Se o `.env` já existir, edite-o diretamente. Mantenha o arquivo local e fora do Git.
+O equivalente em Bash é `cp .env.example .env`. Se o `.env` já existir, edite-o diretamente. Mantenha o arquivo local e fora do Git. Preencha as variáveis e prepare os bancos conforme a seção seguinte. Então execute `npm.cmd run dev` e abra a origem configurada em `AUTH_URL`, normalmente `http://localhost:3000`.
 
 ## PostgreSQL no Neon
 
@@ -184,13 +183,15 @@ A [execução remota nº 1 do PR #8](https://github.com/otaviocsr/caixafacil-mei
 
 A [execução nº 2](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46770310997), disparada pelo push do merge do PR #8 em `develop` (`e534756`), também concluiu com sucesso. O GitHub confirmou migração e seed efêmeros, testes unitários e de integração e build nessa execução.
 
-## Preparação para deployment
+## Deployment e manutenção
 
-### Estado e passagem para `main`
+### Histórico de passagem para `main`
 
 Em 02/12/2026, o PR #8 já estava integrado e `origin/develop` estava em `e534756`, com a mesma árvore de código de `6898fc6` validada no PR. `origin/main` estava em `27d072e`, ancestral de `develop`, com zero commits exclusivos e 14 commits atrás. A base candidata do MVP é `e534756`. Após revisão humana, abra um PR com base `main` e comparação `develop`, confira a CI desse PR e use um commit de merge para manter o histórico dos integrantes. Registre o SHA efetivamente aprovado em `main` para publicação. Se o projeto já estiver conectado à Vercel, trate o merge em `main` como gatilho de publicação e aguarde a autorização e a prontidão do banco.
 
-### Configuração planejada na Vercel
+Otávio integrou o [PR #10](https://github.com/otaviocsr/caixafacil-mei/pull/10) à `main` no commit `12ca413` e publicou a versão 1.0.0. A [CI nº 6 pós-merge](https://github.com/otaviocsr/caixafacil-mei/actions/runs/47015966987) passou com 118 testes automatizados, sendo 84 unitários e 34 de integração.
+
+### Configuração da Vercel
 
 O GitHub identifica `otaviocsr/caixafacil-mei` como repositório público e pessoal. Otávio deve importar o repositório usando sua conta GitHub vinculada à conta Vercel e operar o projeto Hobby para a demonstração acadêmica não comercial. O acesso de Nobelino como colaborador no GitHub permite colaborar no código, mas não concede a permissão de importar um repositório pessoal na Vercel. Se o repositório ficar privado, o plano Hobby não oferece colaboração privada e impõe a verificação do autor do commit. Preserve o repositório, seus autores e a visibilidade atual. [Integração GitHub na Vercel](https://vercel.com/docs/git/vercel-for-github) · [Regras de colaboração](https://vercel.com/docs/deployments/troubleshoot-project-collaboration) · [Plano Hobby](https://vercel.com/docs/plans/hobby)
 
@@ -273,11 +274,44 @@ WHERE padrao AND "usuarioId" IS NULL GROUP BY tipo ORDER BY tipo;
 
 Confirme `20261130000000_initial` concluída e sem reversão, as quatro tabelas, a unicidade de e-mail e de `Lancamento.contaId`, a unicidade parcial das categorias padrão, as chaves por titular e os triggers de compatibilidade das categorias. Compare com `prisma/check-databases.ts` como referência de catálogo. Seu script `db:check` verifica somente desenvolvimento e testes e deve ficar fora do release de produção.
 
+### Configuração de produção confirmada em 02/12/2026
+
+O desenvolvedor executou a configuração em um `git worktree` isolado, no commit `3b08601`. Instalou as dependências, gerou o Prisma Client e aplicou a migração `20261130000000_initial` na branch `production` do Neon. O comando `prisma migrate status` retornou `Database schema is up to date!`.
+
+O desenvolvedor conferiu cinco tabelas, incluindo `_prisma_migrations`, com um registro de migração. O seed inseriu dez categorias padrão, três de receita e sete de despesa, todas com `padrao = TRUE` e `usuarioId = NULL`. As tabelas `Usuario`, `Conta` e `Lancamento` estavam vazias. O desenvolvedor conferiu as evidências visuais com auxílio do ChatGPT e removeu as variáveis temporárias de produção do terminal.
+
 ### Segurança operacional e validação após publicação
 
 Mantenha `AUTH_URL` na origem canônica HTTPS. As sessões usam JWT em cookies `HttpOnly`, `Secure` e `SameSite=Lax` nessa origem. A Vercel fornece o cabeçalho de IP gerenciado e as consultas são filtradas pelo titular da sessão. Use somente dados fictícios na demonstração. Verifique latência de retomada do Neon, cotas gratuitas e pooling. O limitador de login é por instância e reinicia com o processo. Para a demonstração acadêmica de baixo tráfego, essa proteção é parcial e não deve ser apresentada como um limite global. [Cabeçalhos da Vercel](https://vercel.com/docs/headers/request-headers)
 
-O roteiro de smoke tests está no [plano de testes](TestCasePlan.md). A preparação está documentada. A manutenção de produção, publicação e validação do ambiente publicado aguardam autorização específica. A suíte automatizada de integração permanece restrita a `testing` ou à CI efêmera.
+### Histórico de publicação e validação funcional
+
+O CaixaFácil MEI está publicado na Vercel. Após a revisão das variáveis de ambiente, o desenvolvedor cadastrou um usuário fictício e acessou o dashboard autenticado. A evidência visual relatada mostra saldo, receitas, despesas e faturamento inicialmente zerados. [Aplicação oficial](https://caixafacil-mei.vercel.app)
+
+Durante a implantação, a falha de validação de origem foi resolvida após o ajuste de `AUTH_URL` e um novo deployment. A falha de criação de usuários foi superada após a revisão da configuração de conexão com o banco de produção. Uma `DATABASE_URL` incorreta foi a hipótese principal, pois a credencial correta ainda não havia sido disponibilizada ao responsável pela Vercel durante o diagnóstico. A exceção original não foi confirmada nos logs.
+
+Após os ajustes, o desenvolvedor relatou **25 verificações manuais aprovadas em produção**, sem reprovações ou pendências no checklist. Foram cinco de autenticação, sete de lançamentos, seis de contas e baixas, cinco de dashboard e Meu MEI e duas de navegação pelo celular e isolamento entre usuários. Os 118 testes automatizados são contabilizados separadamente. Os testes de usabilidade com MEIs reais seguem sem execução confirmada. [Checklist e rastreabilidade](TestCasePlan.md)
+
+Para manutenção, confira o commit e a CI antes de publicar uma atualização. Aplique migrações versionadas e o seed somente quando a manutenção exigir, com autorização e destino conferido. Após mudanças de configuração ou deployment, repita os cenários relevantes do checklist com dados fictícios. A suíte automatizada de integração permanece restrita a `testing` ou à CI efêmera.
+
+O [Manual do Usuário](docs/fase-4/Manual_do_Usuario.md) reúne as instruções de acesso e utilização.
+
+## Entregas acadêmicas
+
+### Macro Entrega 3
+
+- [Plano de testes e matriz de rastreabilidade](TestCasePlan.md)
+- [Registro de Utilização da IA (PDF)](docs/fase-3/Registro_de_Utilização_da_IA.pdf)
+- [Registro de desenvolvimento e utilização de IA](docs/registro-desenvolvimento-ia.md)
+
+O PDF do Registro de Utilização da IA preserva o histórico da Macro Entrega 3. Os resultados finais, incluindo as verificações em produção, estão no Plano de Testes e no Relatório de Utilização de IA da Macro Entrega 4.
+
+### Macro Entrega 4
+
+- [Aplicação publicada](https://caixafacil-mei.vercel.app/)
+- [Manual do Usuário (PDF)](docs/fase-4/Manual_do_Usuário.pdf)
+- [Relatório de Utilização de IA (PDF)](docs/fase-4/Relatório_de_Utilização_de_IA.pdf)
+- [Apresentação final (PowerPoint)](docs/fase-4/Apresentacao_Final_CaixaFacil_MEI.pptx)
 
 ## Estrutura
 

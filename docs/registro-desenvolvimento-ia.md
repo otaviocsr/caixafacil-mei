@@ -189,9 +189,41 @@ Atualizei a matriz RF01–RF11 em `TestCasePlan.md` preservando os resultados au
 
 **Decisões e limitações** — O repositório é público e pertence à conta pessoal de Otávio. As regras da Vercel exigem que o proprietário importe um repositório pessoal. A solução gratuita proposta é o próprio Otávio operar a Vercel Hobby no contexto acadêmico não comercial. Registrei a separação das variáveis, a necessidade de origem HTTPS canônica, o pooler para a aplicação, o endpoint direto para migração e o config de release. O limitador de login é por instância e o plano gratuito exige atenção a cotas e latência. [Importação no Vercel](https://vercel.com/docs/git/vercel-for-github) · [Plano Hobby](https://vercel.com/docs/plans/hobby)
 
-**Estado da entrega** — Preparação documental realizada. A manutenção do Neon de produção, a publicação, os smoke tests do ambiente publicado e os testes de usabilidade com MEIs seguem sem execução confirmada. Nenhuma operação de produção, publicação, commit, push ou merge foi executada por mim nesta etapa.
+**Estado ao concluir a preparação documental** — Naquele momento, a configuração do Neon de produção, a publicação e os smoke tests ainda aguardavam execução. A configuração manual posterior está registrada abaixo.
+
+**Configuração manual do banco de produção em 02/12/2026** — O desenvolvedor relatou que usou um `git worktree` isolado no commit `3b08601`, instalou as dependências, gerou o Prisma Client e aplicou `20261130000000_initial` na branch `production` do Neon. O comando `prisma migrate status` retornou `Database schema is up to date!`. Foram confirmadas cinco tabelas, um registro em `_prisma_migrations` e dez categorias padrão, três de receita e sete de despesa, todas com `padrao = TRUE` e `usuarioId = NULL`. As tabelas `Usuario`, `Conta` e `Lancamento` estavam vazias. O desenvolvedor conferiu as evidências visuais com auxílio do ChatGPT e removeu as variáveis temporárias de produção do terminal.
+
+**Atualização documental** — O Codex registrou os resultados no diretório original do projeto. Naquele momento, a publicação e a validação do ambiente publicado estavam pendentes. Os testes de usabilidade com MEIs seguem sem execução confirmada.
 
 **Revisão de credenciais** — O `.env` está ignorado e fora dos arquivos rastreados. A inspeção não encontrou correspondências com os cinco valores sensíveis locais em 115 arquivos rastreados e 19 arquivos estáticos do build local disponível. A revisão do código confirmou que a configuração sensível é consumida no servidor e que os logs de aplicação revisados não imprimem conexões ou segredos. Logs e artefatos da futura publicação ainda precisam de conferência após o release.
+
+### Publicação na Vercel e validação inicial do cadastro
+
+**Solicitação ao Codex, em síntese** — Investigar os erros de cadastro em produção em modo somente leitura. Depois da confirmação humana de que o fluxo funcionou, registrar os incidentes, as intervenções e o resultado nos documentos do projeto.
+
+**Intervenções humanas** — Otávio publicou a aplicação na Vercel. O primeiro erro, de validação de origem, foi resolvido após o ajuste de `AUTH_URL` e novo deployment. Em seguida, o formulário apresentou uma mensagem genérica de falha na criação de usuário. O desenvolvedor responsável pelo Neon informou que a URL correta de conexão de produção ainda não havia sido disponibilizada ao responsável pela Vercel. Após revisão da configuração da conexão de produção, o desenvolvedor conseguiu concluir o cadastro. [Aplicação oficial](https://caixafacil-mei.vercel.app)
+
+**Diagnóstico da IA** — A leitura do código delimitou a segunda falha à etapa de criação do usuário. A hipótese principal foi uma `DATABASE_URL` incorreta no deployment ativo. O tratamento genérico descarta a exceção original, que não foi confirmada nos logs. A instrumentação sanitizada foi proposta como opção de diagnóstico e permaneceu sem implementação.
+
+**Resultado e evidência** — O desenvolvedor confirmou o cadastro de um usuário fictício e o início da sessão na aplicação publicada. A evidência visual relatada mostra o dashboard autenticado com saldo, receitas, despesas e faturamento inicialmente zerados. O plano de testes registra a cobertura parcial dos smoke tests. O Codex atualizou apenas a documentação, sem acessar o banco de produção ou repetir o cadastro.
+
+### Tarefa 11 — Consolidação do deployment e da validação em produção
+
+**Solicitação ao Codex, em síntese** — Confirmar o merge e a CI, consolidar a documentação da publicação, atualizar a matriz RF01–RF11 e o manual, e verificar quais PDFs podem ser versionados.
+
+**Publicação e intervenções humanas** — Otávio integrou o PR #10 à `main` e publicou o CaixaFácil MEI v1.0.0. A falha de origem foi resolvida com o ajuste de `AUTH_URL` e novo deployment. A criação de usuários passou após a revisão da conexão com o banco de produção. Uma `DATABASE_URL` incorreta foi a hipótese principal durante o diagnóstico. A exceção original permanece sem confirmação nos logs. [Aplicação oficial](https://caixafacil-mei.vercel.app/) · [PR #10](https://github.com/otaviocsr/caixafacil-mei/pull/10)
+
+**Evidências e resultados** — O Codex confirmou que a `main` remota aponta para o merge `12ca413` e que a execução nº 6 do GitHub Actions após o merge concluiu com sucesso. A CI cobre 118 testes automatizados, sendo 84 unitários e 34 de integração. Separadamente, o desenvolvedor relatou aprovação das 25 verificações manuais em produção, sem reprovações ou pendências no checklist. Foram cinco verificações de autenticação, sete de lançamentos, seis de contas, cinco de dashboard e Meu MEI e duas de navegação pelo celular e isolamento entre usuários. Os testes de usabilidade com MEIs reais seguem sem execução confirmada. [Execução da CI](https://github.com/otaviocsr/caixafacil-mei/actions/runs/47015966987) · [Plano de testes](../TestCasePlan.md)
+
+**Escopo desta atualização** — O Codex atualizou a documentação e conferiu as regras de exclusão do Git. A validação funcional em produção foi realizada pelo desenvolvedor. O Codex não acessou o banco de produção nem executou deployments ou testes nessa etapa.
+
+### Tarefa 13 — Auditoria final e preparação da branch acadêmica
+
+**Autorização e preservação** — Em 03/12/2026, o desenvolvedor autorizou preparar a branch final após a disponibilização da apresentação. O Codex confirmou os três PDFs e a apresentação, atualizou as referências remotas e verificou que a árvore do HEAD local era idêntica à de `origin/main` em `12ca413`. Criou `docs/final-academic-delivery` a partir dessa referência. A comparação SHA-256 confirmou a preservação dos três documentos modificados e dos sete arquivos acadêmicos antes das atualizações documentais desta etapa.
+
+**Auditoria dos artefatos** — O extrator recuperou texto em todas as páginas dos PDFs, com avisos de indexação em dois deles. O pacote PowerPoint passou a checagem de integridade ZIP. Foram extraídos os textos dos 12 slides e as 12 notas e identificadas as imagens incorporadas. A triagem do conteúdo extraído não identificou credenciais. A revisão visual da renderização e dos dados presentes nas capturas permanece pendente. O README passou a reunir os links das duas macroentregas e a identificar o PDF da Fase 3 como registro histórico.
+
+**Resultados preservados** — RF01 a RF11 implementados, 118 testes automatizados aprovados (84 unitários e 34 de integração), CI pós-merge aprovada e 25 verificações manuais em produção aprovadas. Os testes de usabilidade com MEIs reais seguem sem confirmação. O versionamento definitivo aguarda aprovação.
 
 **Preparação do versionamento** — Após a aprovação humana da preparação, atualizei as referências e criei `docs/deployment-preparation` a partir de `origin/develop` em `e534756`. A base tinha a mesma árvore de arquivos da branch anterior. Os hashes dos três documentos foram conferidos antes e depois da troca, sem conflito nem perda das edições.
 
