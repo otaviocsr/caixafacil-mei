@@ -188,17 +188,17 @@ O desenvolvedor humano marcou os **16 itens do checklist como concluídos**. O r
 
 | RF | Implementação | Cobertura automatizada | Validação humana registrada | Smoke do ambiente publicado |
 |---|---|---|---|---|
-| RF01 | Cadastro | AUTH-I01–I02, AUTH-U01–U05 | Aprovada na Tarefa 03. | DEP-02 pendente |
-| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U13 e verificações HTTP da Tarefa 03 | Fluxo aprovado na Tarefa 03. Na Tarefa 07, o desenvolvedor relatou aprovação do bloqueio, da liberação após 15 minutos e da proteção das rotas. | DEP-02 pendente |
-| RF03 | Receitas | FIN-U01–U05, FIN-I01 | Aprovada na Tarefa 04. | DEP-03 pendente |
-| RF04 | Despesas | FIN-U01–U05, FIN-I02 | Aprovada na Tarefa 04. | DEP-03 pendente |
-| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou atualização correta após alterações. | DEP-03 e DEP-05 pendentes |
-| RF06 | Categorias padrão | BD-09, FIN-I02 e FIN-I05 | Aprovada na Tarefa 04. | DEP-03 e DEP-04 pendentes |
-| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05. FIN-I04 cobre 21 registros paginados, ordem e totais iguais nas duas páginas. | Lista, filtros e totais aprovados na Tarefa 04. Na Tarefa 07, o desenvolvedor relatou aprovação da paginação acima de 20 e da atualização ao alternar filtros. | DEP-03 e DEP-07 pendentes |
-| RF08 | Cadastrar e listar contas | CTA-U01–U05, CTA-I01–I03 | Aprovada na Tarefa 05. | DEP-04 pendente |
-| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com lançamentos e dashboard. | DEP-05 pendente |
-| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com baixas e da formatação do percentual. | DEP-06 e DEP-07 pendentes |
-| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Na Tarefa 07, o desenvolvedor relatou aprovação da formatação e dos valores de fronteira. | DEP-06 e DEP-07 pendentes |
+| RF01 | Cadastro | AUTH-I01–I02, AUTH-U01–U05 | Aprovada na Tarefa 03. | PROD-01 · Cadastro aprovado. |
+| RF02 | Login, logout e sessão | AUTH-I03–I05, AUTH-U06–U13 e verificações HTTP da Tarefa 03 | Fluxo aprovado na Tarefa 03. Na Tarefa 07, o desenvolvedor relatou aprovação do bloqueio, da liberação após 15 minutos e da proteção das rotas. | PROD-02–05 · Sessão, logout, novo login e bloqueio aprovados. |
+| RF03 | Receitas | FIN-U01–U05, FIN-I01 | Aprovada na Tarefa 04. | PROD-06 · Cadastro de receita aprovado. |
+| RF04 | Despesas | FIN-U01–U05, FIN-I02 | Aprovada na Tarefa 04. | PROD-07 · Cadastro de despesa aprovado. |
+| RF05 | Editar e excluir lançamentos | FIN-I03, FIN-I05–I06, CTA-I04 | Aprovada na Tarefa 04, com proteção de vinculados confirmada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou atualização correta após alterações. | PROD-09–10, PROD-18 · Edição, exclusão e proteção de vinculados aprovadas. |
+| RF06 | Categorias padrão | BD-09, FIN-I02 e FIN-I05 | Aprovada na Tarefa 04. | PROD-08 · Seleção de categorias aprovada. |
+| RF07 | Listar, filtrar e paginar lançamentos | FIN-U06, FIN-I04–I05. FIN-I04 cobre 21 registros paginados, ordem e totais iguais nas duas páginas. | Lista, filtros e totais aprovados na Tarefa 04. Na Tarefa 07, o desenvolvedor relatou aprovação da paginação acima de 20 e da atualização ao alternar filtros. | PROD-11–12 · Filtros e persistência aprovados. Paginação acima de 20 coberta nas evidências anteriores. |
+| RF08 | Cadastrar e listar contas | CTA-U01–U05, CTA-I01–I03 | Aprovada na Tarefa 05. | PROD-13–14 · Cadastro dos dois tipos aprovado. |
+| RF09 | Dar baixa em contas | CTA-U06, CTA-I04–I07 | Aprovada na Tarefa 05. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com lançamentos e dashboard. | PROD-15–18 · Baixas, geração e proteção de vinculados aprovadas. |
+| RF10 | Dashboard e saldo mensal | RES-U01–U02, RES-U06–U07, RES-I01 e RES-I03–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram totais e consistência com Meu MEI. Na Tarefa 07, o desenvolvedor relatou aprovação da integração com baixas e da formatação do percentual. | PROD-19–20 · Totais e atualização após baixa aprovados. |
+| RF11 | Faturamento e limite anual | RES-U02–U07, RES-I02–I05, QA-U01 | Checklist concluído na Tarefa 06. Prints demonstram atenção, situação crítica, restante zerado, consulta de ano sem limite e aviso gerencial. Na Tarefa 07, o desenvolvedor relatou aprovação da formatação e dos valores de fronteira. | PROD-21–23 · Faturamento e alertas de 80% e 100% aprovados. |
 
 ### Roteiro manual de referência
 
@@ -261,15 +261,31 @@ O relato registra validação pelo desenvolvedor. Testes de usabilidade com MEIs
 | Preparação | Revisão documental concluída. A base candidata é `develop` em `e534756`, após integração do PR #8. |
 | CI remota | Execução nº 1 de `ci.yml`, evento PR #8, concluída com sucesso. O GitHub confirma o estado do job e das etapas. A evidência visual relatada pelo desenvolvedor registra 1 min 16 s, 84 unitários em oito arquivos, 34 integrações em cinco arquivos e 118 aprovados, zero reprovados. |
 | CI pós-merge | Execução nº 2 de `ci.yml`, evento `push` em `develop`, no commit `e534756`. O GitHub confirmou sucesso de todas as etapas, incluindo migração e seed efêmeros, testes e build. |
-| Manutenção de produção | Pendente de confirmação dos destinos e autorização específica. |
-| Publicação na Vercel | Pendente de autorização e aprovação da revisão em `main`. |
-| Validação do ambiente publicado | Pendente de publicação. |
+| Configuração do banco de produção | Executada manualmente pelo desenvolvedor em 02/12/2026, no commit `3b08601`. Resultados registrados abaixo. |
+| Publicação na Vercel | Concluída por Otávio, conforme relato do desenvolvedor. [Aplicação oficial](https://caixafacil-mei.vercel.app) |
+| Validação do ambiente publicado | Checklist funcional da Tarefa 11 concluído. O desenvolvedor relatou 25 aprovações e zero reprovações. |
 
 [Execução nº 1 no PR #8](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46742317938) · [Execução nº 2 pós-merge](https://github.com/otaviocsr/caixafacil-mei/actions/runs/46770310997)
 
-### Smoke tests após publicação
+### Validação humana do banco de produção
 
-Aguardam autorização para publicação e uso de dados fictícios em produção. Use dois usuários fictícios em sessões independentes. Registre o SHA, a URL pública, os casos executados e resultados sanitizados. A suíte de integração fica em `testing` ou na CI efêmera. O roteiro é uma verificação operacional e permanece separado dos testes de usabilidade com MEIs, ainda sem execução confirmada.
+Em 02/12/2026, o desenvolvedor usou um `git worktree` isolado no commit `3b08601`, instalou as dependências e gerou o Prisma Client. Na branch `production` do Neon, aplicou a migração `20261130000000_initial` e confirmou que `prisma migrate status` retornou `Database schema is up to date!`.
+
+| Verificação | Resultado confirmado pelo desenvolvedor |
+|---|---|
+| Tabelas criadas | Cinco, incluindo `_prisma_migrations`. |
+| Histórico de migrações | Um registro em `_prisma_migrations`. |
+| Seed | Dez categorias padrão, três de receita e sete de despesa. Todas com `padrao = TRUE` e `usuarioId = NULL`. |
+| Dados iniciais | `Usuario`, `Conta` e `Lancamento` vazias no momento da conferência. |
+| Evidências e encerramento | Evidências visuais conferidas pelo desenvolvedor com auxílio do ChatGPT. Variáveis temporárias de produção removidas do terminal. |
+
+### Roteiro e evidência inicial após publicação
+
+No primeiro smoke test relatado, a validação de origem falhou até o ajuste de `AUTH_URL` e o novo deployment. O cadastro passou após a revisão da configuração da conexão com o banco de produção. `DATABASE_URL` incorreta foi a hipótese principal durante o diagnóstico, pois a credencial correta ainda não havia sido disponibilizada ao responsável pela Vercel. A exceção original não foi confirmada nos logs.
+
+Na validação inicial, a evidência visual relatada demonstrou o acesso autenticado ao dashboard com saldo, receitas, despesas e faturamento zerados. O roteiro abaixo foi usado como referência. Os resultados finais relatados estão na Tarefa 11.
+
+Use dados fictícios e sessões independentes nos casos restantes. Registre o SHA, os casos executados e os resultados sanitizados. A suíte de integração fica em `testing` ou na CI efêmera. Os testes de usabilidade com MEIs seguem sem execução confirmada.
 
 | ID | Cenário | Resultado esperado |
 |---|---|---|
@@ -282,3 +298,37 @@ Aguardam autorização para publicação e uso de dados fictícios em produção
 | DEP-07 | Atualizar a página e trocar filtros | Os registros persistem e os totais permanecem coerentes. |
 | DEP-08 | Entrar como outro usuário fictício em sessão separada | O segundo usuário não vê valores, contas ou lançamentos do primeiro. |
 | DEP-09 | Repetir a navegação no desktop e a 320 px | Menus, formulários, tabelas e avisos permanecem utilizáveis. |
+
+## Tarefa 11 — Validação funcional em produção
+
+O desenvolvedor humano executou as verificações na versão 1.0.0 publicada na Vercel. Foram **25 aprovadas, zero reprovadas e nenhuma pendência neste checklist**. A execução pós-merge nº 6 do GitHub Actions é evidência separada, com 118 testes automatizados (84 unitários e 34 de integração em PostgreSQL efêmero). [Aplicação oficial](https://caixafacil-mei.vercel.app/) · [CI pós-merge](https://github.com/otaviocsr/caixafacil-mei/actions/runs/47015966987)
+
+| ID | Grupo | Verificação manual em produção | Resultado relatado |
+|---|---|---|---|
+| PROD-01 | Autenticação | Cadastro de usuário | Aprovada |
+| PROD-02 | Autenticação | Acesso autenticado ao dashboard | Aprovada |
+| PROD-03 | Autenticação | Logout | Aprovada |
+| PROD-04 | Autenticação | Login novamente | Aprovada |
+| PROD-05 | Autenticação | Bloqueio do dashboard sem autenticação | Aprovada |
+| PROD-06 | Lançamentos financeiros | Cadastro de receita | Aprovada |
+| PROD-07 | Lançamentos financeiros | Cadastro de despesa | Aprovada |
+| PROD-08 | Lançamentos financeiros | Seleção de categorias | Aprovada |
+| PROD-09 | Lançamentos financeiros | Edição de lançamento | Aprovada |
+| PROD-10 | Lançamentos financeiros | Exclusão de lançamento | Aprovada |
+| PROD-11 | Lançamentos financeiros | Filtros de lançamentos | Aprovada |
+| PROD-12 | Lançamentos financeiros | Persistência após atualizar a página | Aprovada |
+| PROD-13 | Contas a pagar e receber | Cadastro de conta a pagar | Aprovada |
+| PROD-14 | Contas a pagar e receber | Cadastro de conta a receber | Aprovada |
+| PROD-15 | Contas a pagar e receber | Baixa de conta a pagar | Aprovada |
+| PROD-16 | Contas a pagar e receber | Baixa de conta a receber | Aprovada |
+| PROD-17 | Contas a pagar e receber | Geração automática dos lançamentos | Aprovada |
+| PROD-18 | Contas a pagar e receber | Proteção dos lançamentos vinculados | Aprovada |
+| PROD-19 | Dashboard e Meu MEI | Cálculo de receitas, despesas e saldo | Aprovada |
+| PROD-20 | Dashboard e Meu MEI | Atualização dos indicadores após baixa | Aprovada |
+| PROD-21 | Dashboard e Meu MEI | Faturamento anual acumulado | Aprovada |
+| PROD-22 | Dashboard e Meu MEI | Alerta de atenção em 80% | Aprovada |
+| PROD-23 | Dashboard e Meu MEI | Alerta de situação crítica em 100% | Aprovada |
+| PROD-24 | Validação complementar | Navegação pelo celular | Aprovada |
+| PROD-25 | Validação complementar | Isolamento dos dados entre dois usuários | Aprovada |
+
+O relato confirma navegação pelo celular. A largura exata em produção e a paginação com mais de 20 registros ficaram fora deste checklist. As evidências anteriores de 320 px e paginação na Tarefa 07 são preservadas. Testes de usabilidade com MEIs reais seguem sem execução confirmada.
